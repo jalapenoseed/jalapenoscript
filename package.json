@@ -1,0 +1,16 @@
+{
+  "name": "jalapenoscript",
+  "version": "0.3.0",
+  "description": "The JavaScript of vibecoding. Yell hype words, your AI knows what to do, and you can't spell them wrong.",
+  "main": "jalapeno.js",
+  "files": ["jalapeno.js", "index.html", "JALAPENOSCRIPT.md"],
+  "scripts": {
+    "test": "node --test",
+    "rules": "node jalapeno.js --rules > JALAPENOSCRIPT.md"
+  },
+  "keywords": ["vibecoding", "ai-agents", "prompt", "language"],
+  "author": "Jalapeño Seed Productions",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/jalapenoseed/jalapenoscript.git" },
+  "engines": { "node": ">=18" }
+}
