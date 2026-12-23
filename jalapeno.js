@@ -1,5 +1,5 @@
 /*!
- * JalapeñoScript v0.3.0
+ * JalapeñoScript v0.4.0
  * The JavaScript of vibecoding. MIT License, (c) 2026 Jalapeño Seed Productions
  *
  * One file, no dependencies. Works in Node and in a plain <script> tag.
@@ -17,7 +17,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const VERSION = '0.3.0';
+  const VERSION = '0.4.0';
   const MAX = 10; // nobody needs ZERG 9999
 
   /* ------------------------------------------------------------------ *
@@ -718,6 +718,7 @@
 
     const line = items.map((it) => write(it, !job)).concat(megaAll ? ['MEGA'] : []).join(' ') + (job ? ': ' + job : '');
     const result = { line, job, items, megaAll, vibes, notes, typed };
+    result.heard = answer(result);
     result.prompt = orders(result);
     return result;
   }
@@ -730,6 +731,13 @@
   }
 
   const one = (s) => s.replace(/ies$/i, 'y').replace(/(ss|sh|ch|x)es$/i, '$1').replace(/([^s])s$/i, '$1');
+
+  /* `Heard: ZERG 3, SWARM, COOK. Making pepper pinball.` */
+  function answer(r) {
+    const words = r.items.map((it) => write(it)).concat(r.megaAll ? ['MEGA everything'] : []);
+    const job = r.job.replace(/^(?:(?:please|pls|yo|hey|can (?:you|u)|i want(?: you)?(?: to)?|make|build|create|cook|give)(?: me| us)?\s+)+/i, '');
+    return `Heard: ${words.join(', ')}. ${job ? `Making ${job}.` : 'What are we cooking?'}`;
+  }
 
   function say(it) {
     const w = WORDS[it.word];
@@ -765,7 +773,7 @@
     return out.join('\n');
   }
 
-  /* The one-page version you paste into an AI. JALAPENOSCRIPT.md is exactly this. */
+  /* The one-page version for AIs. `npm run build` puts it in JALAPENOSCRIPT.md, the skill and the Modelfile. */
   function rules() {
     const row = ([, w]) => `| \`${w.use}\` | ${w.rule || w.does} | ${w.also.slice(0, 6).join(', ')} |`;
     return `# JalapeñoScript v${VERSION.replace(/\.0$/, '')}
@@ -791,6 +799,7 @@ People will spell these badly, forget them, or make up their own. That is the po
 5. A word that fits nothing is a vibe. Let it set the mood.
 6. Just an idea and no words? That's COOK.
 7. No idea? Ask one thing: "What are we cooking?"
+8. "LETS GOOO it works" is a party, not an order. If there is nothing to build, don't start building.
 
 ## Filling the gaps
 

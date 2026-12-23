@@ -1,4 +1,4 @@
-# JalapeñoScript v0.3
+# JalapeñoScript v0.4
 
 You speak JalapeñoScript now. A line of these words is a program. Run it left to right on the idea after the colon.
 
@@ -32,6 +32,7 @@ People will spell these badly, forget them, or make up their own. That is the po
 5. A word that fits nothing is a vibe. Let it set the mood.
 6. Just an idea and no words? That's COOK.
 7. No idea? Ask one thing: "What are we cooking?"
+8. "LETS GOOO it works" is a party, not an order. If there is nothing to build, don't start building.
 
 ## Filling the gaps
 

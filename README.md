@@ -14,6 +14,8 @@ That line splits the job up, puts an agent on every piece, spawns a whole other 
 2. Paste it into Claude, ChatGPT, Codex, or whatever AI you use. For a project, add it to your `AGENTS.md` or `CLAUDE.md`.
 3. Yell.
 
+Or skip the pasting and [make your AI come with it](#make-your-ai-come-with-it).
+
 ## You can't get it wrong
 
 Forgot the words? Can't spell? Never saw this page in your life? Doesn't matter. Get in the ballpark and it works.
@@ -60,6 +62,29 @@ A word it has never heard of is a vibe. It sets the mood and nothing breaks.
 
 GOGOGO never covers deleting things or spending money. It always asks first.
 
+## Make your AI come with it
+
+**Coding tools.** Claude Code, Codex, Cursor, Copilot, Gemini CLI and dozens more. One line, and it's there in every chat without you pasting anything:
+
+```
+npx skills add jalapenoseed/jalapenoscript -g
+```
+
+It's only words. The skill has no code in it and never runs anything by itself.
+
+**Models on your own computer.** Download the [Modelfile](Modelfile) and bake it into any [Ollama](https://ollama.com) model:
+
+```
+ollama create jalapeno -f Modelfile
+ollama run jalapeno
+```
+
+**Your own bot.** Put `require('./jalapeno.js').rules()` in the system prompt.
+
+**Training a model?** [examples.jsonl](examples.jsonl) is 1,000 messy lines with the right answers, in chat format. It's MIT licensed, so help yourself. Your model needs it to cook.
+
+**Are you an AI?** Read [JALAPENOSCRIPT.md](JALAPENOSCRIPT.md). It's one page. It tells you how to split the job, how many tries you get and what done means, so you can stop guessing.
+
 ## Want the exact same orders every time?
 
 Paste the rules and your AI does the guessing. If you'd rather lock it in, `jalapeno.js` turns any line into full written orders you can paste into any AI. One file, nothing to install.
@@ -82,7 +107,7 @@ The translator speaks English slang and emoji. Your AI can handle other language
 
 ## Add your slang
 
-Every word has an `also` list at the top of [jalapeno.js](jalapeno.js). Add yours, run `npm test`, send a pull request. If you changed what a word means, `npm run rules` updates the page people paste.
+Every word has an `also` list at the top of [jalapeno.js](jalapeno.js). Add yours, run `npm run build` and `npm test`, then send a pull request.
 
 ## One honest note
 

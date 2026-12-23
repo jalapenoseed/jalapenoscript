@@ -4,6 +4,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 const { translate, rules, WORDS } = require('./jalapeno.js');
+const { files: built, description } = require('./build.js');
 
 const line = (text) => translate(text).line;
 const file = (name) => fs.readFileSync(path.join(__dirname, name), 'utf8');
@@ -19,8 +20,8 @@ test('every example in the README is real', () => {
   for (const [, typed, heard] of rows) assert.equal(line(typed), heard, typed);
 });
 
-test('the README and the rules cover every word', () => {
-  assert.equal(file('JALAPENOSCRIPT.md'), rules(), 'run: npm run rules');
+test('the README and the built files cover every word', () => {
+  for (const [name, text] of Object.entries(built)) assert.equal(file(name), text, `${name} is out of date, run: npm run build`);
   for (const w of Object.values(WORDS)) assert.ok(file('README.md').includes(`| \`${w.use}\` | ${w.does} |`), w.use);
 });
 
@@ -109,6 +110,20 @@ test('the orders always keep the safety stuff', () => {
   }
   assert.match(translate('ZERG COOK: pinball').prompt, /write one test this has to beat/);
   assert.match(translate('ZERG SKIBIDI COOK: pinball').prompt, /Vibes .*SKIBIDI/);
+});
+
+test('AI tools can load the skill', () => {
+  const skill = file('skills/jalapenoscript/SKILL.md');
+  assert.match(skill, /^---\nname: jalapenoscript\ndescription: .+\nlicense: MIT\n/);
+  assert.ok([...description].length <= 1024 && !/: | #/.test(description), 'the description has to be plain YAML under 1024 characters');
+  assert.ok(skill.includes(rules()));
+  assert.ok(!rules().includes('"""'), 'three quotes in a row would end the Modelfile early');
+});
+
+test('all 1,000 training examples are right', () => {
+  const lines = file('examples.jsonl').trim().split('\n').map((l) => JSON.parse(l).messages);
+  assert.equal(lines.length, 1000);
+  for (const [user, ai] of lines) assert.equal(translate(user.content).heard, ai.content, user.content);
 });
 
 test('nothing breaks it, and saying it twice says the same thing', () => {

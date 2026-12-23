@@ -1,0 +1,21 @@
+# JalapeñoScript
+
+> Hype words that turn into clear build orders. A person yells `ZERG SWARM LOOP COOK: pepper pinball`, spelled however it comes out, and the AI knows how many parts to split the job into, how many tries it gets, what has to pass before it's done, and when to keep moving instead of asking. MIT licensed.
+
+To speak it, read the rules and follow them. They fit on one page and work with any model.
+
+- Typos, slang, plain English and emoji all count. The closest word wins.
+- There's a test to beat and a cap on tries, so nothing loops forever.
+- It always asks before deleting anything or spending money.
+
+## Start here
+
+- [The rules](JALAPENOSCRIPT.md): the whole language on one page
+- [Agent skill](skills/jalapenoscript/SKILL.md): the same rules for any tool that reads SKILL.md. Install with `npx skills add jalapenoseed/jalapenoscript`
+
+## More
+
+- [README](README.md): the version for people
+- [Modelfile](Modelfile): the rules baked into a local Ollama model
+- [Examples](examples.jsonl): 1,000 messy lines with the right answers, in chat format, free to train on
+- [Translator](jalapeno.js): turns any line into full written orders, no AI needed
