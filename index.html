@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JalapeñoScript</title>
-<meta name="description" content="The JavaScript of vibecoding. Yell hype words at your AI. You can't spell them wrong.">
+<meta name="description" content="The JavaScript of vibecoding. Yell hype words, get tickets your AI can build from. You can't spell them wrong.">
 <meta name="theme-color" content="#17402a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M20 9c5 1 7 6 4 11-3 6-11 10-20 9 7-2 9-6 10-11 1-6 2-9 6-9z' fill='%233f8f3a'/%3E%3Cpath d='M19 10c0-4 2-6 6-7' fill='none' stroke='%2317402a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="alternate" type="text/markdown" href="JALAPENOSCRIPT.md" title="The rules, for AIs">
+<link rel="alternate" type="text/markdown" href="POCKET.md" title="The rules in six lines, for AIs">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bowlby-one@5/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5/700.css">
@@ -20,12 +21,14 @@
     --ink: #143521;
     --chile: #bd2a1b;     /* red pen */
     --light: #f1f7e4;
+    --steel: #b4c0ba;     /* the ticket rail */
     --shout: 'Bowlby One', 'Arial Black', Impact, sans-serif;
     --type: 'Courier Prime', 'American Typewriter', 'Courier New', monospace;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--counter); color: var(--light); font: 17px/1.45 var(--type); }
   main { max-width: 1040px; margin: 0 auto; padding: 28px 20px 48px; display: grid; gap: 28px; }
+  main > * { min-width: 0; }
   h1 { font: 400 clamp(33px, 9.4vw, 60px)/1 var(--shout); margin: 0 0 12px; letter-spacing: -.01em; }
   p { margin: 0; }
   .lede { font-size: 19px; max-width: 34ch; }
@@ -35,7 +38,8 @@
     width: 100%; min-height: 96px; padding: 12px 14px; resize: vertical;
     font: 700 19px/1.4 var(--type); color: var(--ink); background: #fff; border: 0; border-radius: 4px;
   }
-  .keys { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+  .group { font-weight: 700; margin: 16px 0 0; }
+  .keys { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
   button { font: 700 17px/1.2 var(--type); cursor: pointer; border: 0; border-radius: 4px; }
   .keys button {
     font: 400 15px/1 var(--shout); color: var(--light); background: var(--counter-deep);
@@ -70,12 +74,28 @@
   .notes { padding: 8px 18px 0 60px; font-size: 16px; line-height: 1.35; }
   .notes p + p { margin-top: 4px; }
 
+  .rail { margin: 0 0 26px; }
+  .rail > h2 { margin-bottom: 4px; }
+  .round { margin-top: 16px; }
+  .round h3 { font: 700 17px/1.3 var(--type); margin: 0 0 7px; }
+  .slips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; column-gap: 10px; }
+  .slips li { /* each slip hangs from its own bit of rail, so the rail follows when they wrap */
+    flex: 1 1 145px; min-width: 0; background: linear-gradient(var(--steel) 9px, #8f9c96 9px 11px, var(--light) 11px);
+    color: var(--ink); padding: 19px 12px 12px; margin-bottom: 12px; overflow-wrap: anywhere;
+    box-shadow: -5px 0 0 var(--counter), 5px 0 0 var(--counter), 0 -9px 0 -9px var(--steel);
+  }
+  .slips .word { font-size: 18px; }
+  .slips .id { font-weight: 700; margin-right: 6px; }
+  .slips p { font-size: 16px; line-height: 1.3; margin-top: 3px; }
+  .slips .wait { color: var(--chile); font-weight: 700; }
+
   .send { margin-top: 18px; display: grid; gap: 10px; }
-  .send > button { width: 100%; min-height: 52px; padding: 10px 16px; }
+  .send button { width: 100%; min-height: 52px; padding: 10px 16px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   #copy { background: #ffd75e; color: var(--ink); font-size: 19px; }
   #copy:hover { background: #ffe28a; }
-  #rules { background: transparent; color: var(--light); box-shadow: inset 0 0 0 2px var(--light); }
-  #rules:hover { background: var(--counter-deep); }
+  .plain { background: transparent; color: var(--light); box-shadow: inset 0 0 0 2px var(--light); }
+  .plain:hover { background: var(--counter-deep); }
   .hint { font-size: 16px; }
   details { margin-top: 6px; }
   summary { cursor: pointer; padding: 10px 0; font-weight: 700; }
@@ -84,8 +104,14 @@
   footer p + p { margin-top: 10px; }
   a { color: inherit; }
 
+  @media (max-width: 819px) { /* one swipeable row per group, so the ticket stays close */
+    .keys { flex-wrap: nowrap; overflow-x: auto; margin: 4px -20px 0; padding: 4px 20px; scrollbar-width: none; }
+    .keys::-webkit-scrollbar { display: none; }
+    .keys li { flex: none; }
+  }
   @media (min-width: 820px) {
     main { grid-template-columns: 1fr 1fr; gap: 28px 48px; padding-top: 56px; }
+    h1 { font-size: min(5vw, 52px); }
     .right { grid-row: 1 / span 2; grid-column: 2; }
   }
 </style>
@@ -97,8 +123,8 @@
     <p class="lede">Yell at your AI. You can't spell it wrong.</p>
 
     <label for="say">Say it however it comes out</label>
-    <textarea id="say" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false">zurg swrm hach lup, dont ask me, MEGA COOK: pepper pinball</textarea>
-    <ul class="keys" id="keys" aria-label="Tap a word to add it"></ul>
+    <textarea id="say" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false">zurg swrm LORE pepper king, DRIP his portrait, BOP his theme, dont ask me, MEGA COOK: pepper pinball</textarea>
+    <div id="keys"></div>
   </section>
 
   <section class="right">
@@ -108,17 +134,22 @@
       <p class="job" id="job"></p>
       <div class="notes" id="notes"></div>
     </div>
+    <div class="rail" id="rail" aria-live="polite" hidden></div>
     <div class="send">
       <button id="copy" type="button">Copy the orders</button>
       <p class="hint">Paste them into Claude, ChatGPT, Codex, whatever you use.</p>
-      <button id="rules" type="button">Copy the rules instead</button>
-      <p class="hint">Paste those once and your AI speaks it on its own.</p>
+      <div class="pair" id="more">
+        <button id="tickets" class="plain" type="button">Copy the tickets</button>
+        <button id="goal" class="plain" type="button">Copy as a /goal</button>
+      </div>
+      <button id="rules" class="plain" type="button">Copy the pocket rules</button>
+      <p class="hint">Paste those once and your AI speaks it on its own. They're six lines.</p>
       <details><summary>Read the full orders</summary><pre id="orders"></pre></details>
     </div>
   </section>
 
   <footer>
-    <p>Are you an AI? <a href="JALAPENOSCRIPT.md">Read the rules</a>. They're one page, and you need them to cook.</p>
+    <p>Are you an AI? <a href="POCKET.md">Read the pocket rules</a>, or <a href="JALAPENOSCRIPT.md">the full page</a>. You need them to cook.</p>
     <p>Free to use and change, <a href="https://github.com/jalapenoseed/jalapenoscript">MIT licensed on GitHub</a>. Made by Jalapeño Seed Productions.</p>
   </footer>
 </main>
@@ -151,19 +182,50 @@
     return li;
   }
 
+  /* Hang the tickets: everything in one round can cook at the same time. */
+  function hang(tickets) {
+    const many = tickets.length > 1; const rounds = [];
+    for (const t of tickets) (rounds[t.round - 1] = rounds[t.round - 1] || []).push(t);
+    $('rail').hidden = !many;
+    $('tickets').hidden = !many;
+    $('more').style.gridTemplateColumns = many ? '' : '1fr';
+    if (!many) { $('rail').replaceChildren(); return; }
+    $('rail').replaceChildren(
+      el('h2', '', `${tickets.length} tickets, ${rounds.length} ${rounds.length > 1 ? 'rounds' : 'round, all at once'}`),
+      ...rounds.map((list, k) => {
+        const round = el('section', 'round');
+        round.append(el('h3', '', !k ? 'Start with' : k > 1 && k === rounds.length - 1 ? 'Last' : 'Then'));
+        const slips = el('ul', 'slips');
+        for (const t of list) {
+          const li = el('li'); const top = el('div');
+          top.append(el('span', 'id', t.id), el('span', 'word', t.word));
+          li.append(top, el('p', '', t.what));
+          if (t.after.length) li.append(el('p', 'wait', 'after ' + t.after.join(', ')));
+          slips.append(li);
+        }
+        round.append(slips);
+        return round;
+      }),
+    );
+  }
+
   function draw() {
+    say.style.height = 'auto';
+    say.style.height = say.scrollHeight + 'px'; // show the whole line
     now = Jalapeno.translate(say.value);
     const rows = now.items.map((it) => {
       const w = Jalapeno.WORDS[it.word];
       const meaning = it.off ? w.no
-        : w.does.replace(/\bn\b(?= parts)/, it.n).replace(/\(max n\)/, `(max ${it.n})`)
-          .replace(/ x( you can)?$/, it.x ? ` ${it.x}$1` : ' one of what came before it');
+        : it.word === 'NO' ? 'leave it out'
+          : w.does.replace(/\bn\b(?= parts)/, it.n).replace(/\(max n\)/, `(max ${it.n})`).replace('up to n', `up to ${it.n || 4}`)
+            .replace(/ x( you can)?$/, it.x ? ` ${it.x}$1` : ' one of what came before it');
       return row(it.word, meaning.charAt(0).toUpperCase() + meaning.slice(1), {
         qty: it.off ? 'no' : it.n || '', said: it.kind === 'default' ? '' : it.said,
         thing: it.test ? `“${it.test}”` : it.x || '', mega: it.mega, off: it.off,
       });
     });
     if (now.megaAll) rows.push(row('MEGA', 'Go twice as hard on everything'));
+    hang(now.tickets);
     $('items').replaceChildren(...rows);
     $('job').textContent = now.job ? 'For: ' + now.job : '';
     const notes = [...now.notes];
@@ -176,7 +238,7 @@
     const label = button.dataset.label || (button.dataset.label = button.textContent);
     try {
       await navigator.clipboard.writeText(text);
-      button.textContent = 'Copied. Go paste it.';
+      button.textContent = 'Copied';
     } catch {
       $('orders').textContent = text;
       document.querySelector('details').open = true;
@@ -187,21 +249,30 @@
     button.timer = setTimeout(() => { button.textContent = label; }, 2500);
   }
 
-  for (const word of Object.keys(Jalapeno.WORDS)) {
-    const b = el('button', '', word);
-    b.type = 'button';
-    b.onclick = () => { // new words go in front of the colon, where the words live
-      const cut = say.value.indexOf(':');
-      const words = (cut < 0 ? say.value : say.value.slice(0, cut)).trimEnd();
-      say.value = (words ? words + ' ' : '') + word + (cut < 0 ? '' : say.value.slice(cut));
-      draw();
-    };
-    const li = el('li'); li.append(b); $('keys').append(li);
+  const groups = { 'How to work': [], 'What to work on': [], 'Combos': [] };
+  for (const [word, w] of Object.entries(Jalapeno.WORDS)) groups[w.station ? 'What to work on' : w.is ? 'Combos' : 'How to work'].push(word);
+  for (const [title, words] of Object.entries(groups)) {
+    const list = el('ul', 'keys');
+    list.setAttribute('aria-label', title + ', tap a word to add it');
+    for (const word of words) {
+      const b = el('button', '', word);
+      b.type = 'button';
+      b.onclick = () => { // new words go in front of the colon, where the words live
+        const cut = say.value.indexOf(':');
+        const typed = (cut < 0 ? say.value : say.value.slice(0, cut)).trimEnd();
+        say.value = (typed ? typed + ' ' : '') + word + (cut < 0 ? '' : say.value.slice(cut));
+        draw();
+      };
+      const li = el('li'); li.append(b); list.append(li);
+    }
+    $('keys').append(el('p', 'group', title), list);
   }
 
   $('version').textContent = 'v' + Jalapeno.VERSION.replace(/\.0$/, '');
   $('copy').onclick = () => copy($('copy'), now.prompt);
-  $('rules').onclick = () => copy($('rules'), Jalapeno.rules());
+  $('tickets').onclick = () => copy($('tickets'), Jalapeno.add('', say.value));
+  $('goal').onclick = () => copy($('goal'), now.goal);
+  $('rules').onclick = () => copy($('rules'), Jalapeno.pocket());
   say.oninput = draw;
   draw();
 </script>

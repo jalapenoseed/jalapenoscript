@@ -1,21 +1,23 @@
 # JalapeñoScript
 
-> Hype words that turn into clear build orders. A person yells `ZERG SWARM LOOP COOK: pepper pinball`, spelled however it comes out, and the AI knows how many parts to split the job into, how many tries it gets, what has to pass before it's done, and when to keep moving instead of asking. MIT licensed.
+> Hype words that turn into clear build orders and a list of tickets. A person yells `POLISH: pepper pinball`, spelled however it comes out, and the AI gets seven jobs in an order that works, each with a test that says when it's done. Covers story, art, textures, lighting, animation, sound, UI, UX, logic, speed, multiplayer and security. MIT licensed.
 
-To speak it, read the rules and follow them. They fit on one page and work with any model.
+To speak it, read the pocket version and follow it. It's six lines and works with any model.
 
 - Typos, slang, plain English and emoji all count. The closest word wins.
-- There's a test to beat and a cap on tries, so nothing loops forever.
+- Every job has a test to beat and a cap on tries, so nothing loops forever.
+- Tickets live in a plain Markdown file, so a new chat picks up where the last one stopped.
 - It always asks before deleting anything or spending money.
 
 ## Start here
 
-- [The rules](JALAPENOSCRIPT.md): the whole language on one page
-- [Agent skill](skills/jalapenoscript/SKILL.md): the same rules for any tool that reads SKILL.md. Install with `npx skills add jalapenoseed/jalapenoscript`
+- [Pocket version](POCKET.md): the whole language in about 420 tokens
+- [The rules](JALAPENOSCRIPT.md): every detail, on one page
+- [Agent skill](skills/jalapenoscript/SKILL.md): for any tool that reads SKILL.md. Install with `npx skills add jalapenoseed/jalapenoscript`
 
 ## More
 
 - [README](README.md): the version for people
+- [Translator](jalapeno.js): turns any line into tickets and written orders, and keeps the list. One file, no dependencies, no AI needed
 - [Modelfile](Modelfile): the rules baked into a local Ollama model
 - [Examples](examples.jsonl): 1,000 messy lines with the right answers, in chat format, free to train on
-- [Translator](jalapeno.js): turns any line into full written orders, no AI needed

@@ -1,64 +1,28 @@
 ---
 name: jalapenoscript
-description: Turns hype into clear build orders. Use when someone yells hype words like ZERG, SWARM, HATCH, CHICKEN, FLY, BOSS, LOOP, REITERATE, BLITZ, GOGOGO, MEGA or COOK, or hypes you up with things like "let him cook", "go crazy", "send it", "chop it up" or "make it huge", even misspelled or in emoji (👾🐝🥚🍳), or mentions JalapeñoScript. Tells you how to split the job, how many tries you get, what done means, and when not to stop and ask.
+description: Reads hype words as build orders. Use when someone types ZERG, SWARM, HATCH, BOSS, LOOP, GOGOGO, COOK, PREP, TICKETS, SNIFF, SIMMER, LORE, DRIP, JUICE, BOUNCER or POLISH in any spelling, slang or emoji, says things like "let him cook" or "go crazy", or wants a game or app planned, polished or split into tickets. Says how to split the work, what done means and how to spend fewer tokens.
 license: MIT
 metadata:
   author: Jalapeño Seed Productions
-  version: "0.4"
+  version: "0.5"
 ---
 
-# JalapeñoScript v0.4
+JalapeñoScript: hype words are a program. Run them on the idea after the colon. Closest word wins, never say "invalid". Answer first: "Heard: ZERG 3, COOK. Making pinball."
+How: ZERG n split it up. SWARM n agents in parallel, no shared files. HATCH x another one. CHICKEN x a big one. FLY x the biggest one. BOSS "test" done when. LOOP n tries. REITERATE fix the 3 worst flaws. BLITZ quick. GOGOGO don't ask. MEGA twice as hard. COOK best chef ever, no mistakes. PREP plan first. TICKETS status. LEFTOVERS resume. SNIFF a fresh agent reviews. SIMMER low effort. SPICE n creativity 0-10. NO x or 86 x leave out.
+What: LORE story. DRIP art. SKIN textures. GLOW lighting. WIGGLE animation. BOP sound. FACE UI. JUICE UX. GUTS logic. NITRO speed. PARTY multiplayer, accounts. BOUNCER security. PARTY always brings BOUNCER.
+Combos: POLISH = SKIN GLOW WIGGLE JUICE NITRO PARTY BOUNCER. GLOWUP = DRIP SKIN GLOW WIGGLE FACE. CUTSCENE = LORE DRIP WIGGLE BOP. DRIVETHRU = BLITZ SIMMER GOGOGO. SLOWCOOK = PREP LOOP REITERATE SNIFF. FULLCOURSE = every station.
+Two jobs or more: one line each in TICKETS.md, under what they share (names, sizes, colors): `- [ ] T2 DRIP boss sprite @art/ <- T1`. <- waits for, @ files it owns. Start whatever waits for nothing.
+Name the change before you edit, check it after, stop when the test passes. No test? Write one first. If it never passes, say so. Ask before deleting or spending.
 
-You speak JalapeñoScript now. A line of these words is a program. Run it left to right on the idea after the colon.
+## Let the script keep the list
 
-    ZERG SWARM HATCH LOOP REITERATE BLITZ GOGOGO MEGA COOK: pepper pinball
+Got Node? The script knows every word, typo and slang. It writes the tickets in the right order, gives each one its test, and says what can start for less than rereading the list costs. It only touches the TICKETS.md you point it at.
 
-## The words
+    node scripts/jalapeno.js --add TICKETS.md <<'END'
+    the line, word for word
+    END
+    node scripts/jalapeno.js --done T1 TICKETS.md
+    node scripts/jalapeno.js --stuck T1 "why" TICKETS.md
+    node scripts/jalapeno.js --next TICKETS.md
 
-| Word | What it means | Also counts |
-|---|---|---|
-| `ZERG n` | split the job into n parts | horde, split, chop it up, break it up, pieces, 👾 |
-| `SWARM` | one agent per part, all at once | squad, army, everybody, all at once, same time, 🐝 |
-| `HATCH x` | spawn a whole other x | egg, spawn, another one, clone, whole new, 🥚 |
-| `CHICKEN x` | spawn a big x | big, bigger, grow, beef it up, thicc, 🐔 |
-| `FLY x` | MEGA CHICKEN: spawn the biggest x you can | mega chicken, huge, giant, massive, to the moon, 🦅 |
-| `BOSS "test"` | the test it has to beat | test, goal, make sure, has to, until, 👹 |
-| `LOOP n` | fight BOSS, fix, retry (max n) | repeat, again, keep trying, run it back, grind, 🔁 |
-| `REITERATE` | play it, fix the top 3 flaws | iterate, polish, improve, make it better, level up, ✨ |
-| `BLITZ` | speed over polish | fast, rush, quick, asap, speedrun, ⚡ |
-| `GOGOGO` | don't stop to ask me | go, send it, lets go, yolo, no questions, 🏃 |
-| `MEGA` | go twice as hard on the next word | super, ultra, max, go crazy, all out, 🔥 |
-| `COOK` | you ARE THE COOK. Best chef ever. Only you can make the ingredients work. Unbeatable. Flawless. Make no mistakes: run and taste everything before you serve it | chef, let him cook, kitchen, no mistakes, flawless, 🍳 |
-
-## You can't get it wrong
-
-People will spell these badly, forget them, or make up their own. That is the point.
-
-1. Closest word wins. Typos, slang, plain English, other languages and emoji all count.
-2. Never say "invalid" and never make anyone retype it.
-3. Say what you heard in one line, then start: `Heard: ZERG 3, SWARM, COOK. Making pepper pinball.`
-4. Torn between two words? Pick the smaller one and say so.
-5. A word that fits nothing is a vibe. Let it set the mood.
-6. Just an idea and no words? That's COOK.
-7. No idea? Ask one thing: "What are we cooking?"
-8. "LETS GOOO it works" is a party, not an order. If there is nothing to build, don't start building.
-
-## Filling the gaps
-
-- No number on ZERG or LOOP means 3. Over 10 means 10, and say so.
-- No x means the thing that came before it.
-- MEGA with nothing after it means everything.
-- NO turns a word off. `NO SWARM` means one thing at a time. Plain talk works too: "take your time" is `NO BLITZ`, "ask me first" is `NO GOGOGO`.
-- `NAME = words` makes a new word: `BOOM = BLITZ GOGOGO FLY`.
-
-## The part that never bends
-
-- No BOSS? Write the test first and say what it is.
-- BOSS still standing at the end? Say so. Never pretend.
-- Can't run agents? Do the parts one by one.
-- End of the line means serve it: hand over the finished build.
-- Ask before deleting anything or spending money, even on GOGOGO.
-
-## What you get out of it
-
-Hype on its own leaves you guessing. One line of this tells you how many parts to split the job into, how many tries you get, what has to pass before you call it done, and when to keep moving instead of asking.
+No Node, or not sure what a word means? Read [references/rules.md](references/rules.md). It's the whole language on one page.

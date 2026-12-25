@@ -1,12 +1,13 @@
 {
   "name": "jalapenoscript",
-  "version": "0.4.0",
-  "description": "The JavaScript of vibecoding. Yell hype words, your AI knows what to do, and you can't spell them wrong.",
+  "version": "0.5.0",
+  "description": "The JavaScript of vibecoding. Yell hype words, get tickets your AI can build from, and you can't spell them wrong.",
   "main": "jalapeno.js",
   "files": [
     "jalapeno.js",
     "index.html",
     "JALAPENOSCRIPT.md",
+    "POCKET.md",
     "skills",
     "Modelfile",
     "llms.txt",
@@ -20,6 +21,9 @@
     "vibecoding",
     "agent-skills",
     "ai-agents",
+    "task-management",
+    "tickets",
+    "token-optimization",
     "prompt",
     "language"
   ],

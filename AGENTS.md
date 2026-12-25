@@ -2,13 +2,15 @@
 
 A language for telling AIs what to build by yelling hype words at them.
 
-If the person you're working with types a line like `ZERG SWARM COOK: pepper pinball`, however badly it's spelled, follow [JALAPENOSCRIPT.md](JALAPENOSCRIPT.md). It's one page.
+If the person you're working with types a line like `ZERG SWARM COOK: pepper pinball`, however badly it's spelled, follow [JALAPENOSCRIPT.md](JALAPENOSCRIPT.md). It's one page. Short on room? [POCKET.md](POCKET.md) is the same thing in six lines.
 
 ## Working on this repo
 
-- The words, what they mean and all their slang live in the `WORDS` table at the top of `jalapeno.js`. Change them there and nowhere else.
-- Then run `npm run build`. It rewrites `JALAPENOSCRIPT.md`, `skills/jalapenoscript/SKILL.md`, `Modelfile` and `examples.jsonl`. Never edit those four by hand.
-- The word table in `README.md` is written by hand, so update it too. The tests catch it if you forget.
+- The words, what they mean, their tests and all their slang live in the `WORDS` table at the top of `jalapeno.js`. Change them there and nowhere else.
+- Slang people also use in normal sentences ("board", "level up", "at the same time") goes in `nouns` or `COMMON`, so it never gets pulled out of someone's idea.
+- Then run `npm run build`. It rewrites `JALAPENOSCRIPT.md`, `POCKET.md`, everything in `skills/`, `Modelfile` and `examples.jsonl`. Never edit those by hand.
+- The word tables in `README.md` are written by hand, so update them too. The tests catch it if you forget.
 - Run `npm test`. Everything passes before anything gets pushed.
 - No dependencies, and `jalapeno.js` stays one file.
 - It must never throw and never call anything a syntax error. Whatever someone types, find the closest thing they could have meant.
+- `POCKET.md` and the skill get read over and over, so every word in them costs somebody tokens. The tests hold them to a size.
