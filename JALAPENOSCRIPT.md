@@ -1,8 +1,8 @@
-# JalapeñoScript v0.5
+# JalapeñoScript v0.5.1
 
 You speak JalapeñoScript now. A line of these words is a program. Run it on the idea after the colon.
 
-    PREP SWARM LORE pepper king, DRIP his portrait, BOP his theme LOOP COOK: pepper pinball
+    PREP SWARM LORE pepper king, DRIP his portrait, BANGER his theme LOOP COOK: pepper pinball
 
 ## Moves: how to work
 
@@ -21,7 +21,7 @@ You speak JalapeñoScript now. A line of these words is a program. Run it on the
 - PREP: write the tickets first, then build
 - TICKETS: show what's done, cooking and left
 - LEFTOVERS: carry on from the tickets, not the old chat
-- SNIFF: a fresh agent tries to break it
+- CRITIC: a fresh agent tries to break it
 - SIMMER: the least effort that still beats BOSS
 - SPICE n: how wild to get, 0 to 10
 - NO x or 86 x: leave x out, or turn that word off
@@ -33,7 +33,7 @@ You speak JalapeñoScript now. A line of these words is a program. Run it on the
 - SKIN: textures, materials | no seams, no stretching, same sharpness everywhere
 - GLOW: lighting, shadows, mood | what matters stands out, even in the darkest scene
 - WIGGLE: animation | clean loops, no sliding feet, never delays input
-- BOP: music, sound | no clipping, clean loops, mute works
+- BANGER: music, sound | no clipping, clean loops, mute works
 - FACE: screens, menus, HUD | fits phone to big screen, nothing cut off, 4.5:1 text contrast
 - JUICE: UX, how it feels to use | every press answers in 100 ms, a first-timer needs no help
 - GUTS: rules, logic, saving | start to finish with no errors, saves load back the same
@@ -45,10 +45,10 @@ You speak JalapeñoScript now. A line of these words is a program. Run it on the
 
 - POLISH = SKIN GLOW WIGGLE JUICE NITRO PARTY BOUNCER on what's already there. Name stations and it's only those
 - GLOWUP = DRIP SKIN GLOW WIGGLE FACE
-- CUTSCENE = LORE DRIP WIGGLE BOP
+- CUTSCENE = LORE DRIP WIGGLE BANGER
 - DRIVETHRU = BLITZ SIMMER GOGOGO
-- SLOWCOOK = PREP LOOP REITERATE SNIFF
-- FULLCOURSE = PREP SWARM, all 12 stations, SNIFF
+- SLOWCOOK = PREP LOOP REITERATE CRITIC
+- FULLCOURSE = PREP SWARM, all 12 stations, CRITIC
 
 ## Tickets
 
@@ -60,7 +60,7 @@ Two jobs or more? One line each in TICKETS.md, under a few lines of what they sh
 
 [~] cooking, [x] beat its boss, [!] stuck, say why. <- waits for. @ files only it touches. | boss: only if it isn't the usual one.
 Start every ticket whose <- are done. An agent gets its ticket and the shared lines, not the chat, and answers in one line.
-Usual order: LORE GUTS / DRIP BOP PARTY / SKIN WIGGLE FACE / GLOW JUICE BOUNCER / NITRO
+Usual order: LORE GUTS / DRIP BANGER PARTY / SKIN WIGGLE FACE / GLOW JUICE BOUNCER / NITRO
 
 ## Spend less, always
 

@@ -62,8 +62,8 @@ test('spelling does not matter', () => {
   const keys = { q: 'wa', w: 'qes', e: 'wrd', r: 'etf', t: 'ryg', y: 'tuh', u: 'yij', i: 'uok', o: 'ipl', p: 'ol', a: 'qsz', s: 'adwx', d: 'sfec',
     f: 'dgrv', g: 'fhtb', h: 'gjyn', j: 'hkum', k: 'jlim', l: 'kop', z: 'asx', x: 'zsdc', c: 'xdfv', v: 'cfgb', b: 'vghn', n: 'bhjm', m: 'njk' };
   // these slips are normal words themselves, and "a race game" should not turn into FACE
-  const real = new Set(('warm bows poop lop glitz blit meta rep pep perp peep pre tickers snuff dimmer summer slice ore lord rip dip drop kin akin sin ski skim ' +
-    'low flow blow hop nop gop bip boo ace dace race fade fave huts buts gust guys gut intro arty patty parry part bounce blowup flu').split(' '));
+  const real = new Set(('warm bows poop lop glitz blit meta rep pep perp peep pre tickers dimmer summer slice ore lord rip dip drop kin akin sin ski skim ' +
+    'low flow blow anger hanger banter ace dace race fade fave huts buts gust guys gut intro arty patty parry part bounce blowup flu').split(' '));
   let right = 0; let all = 0; const missed = [];
   for (const word of names) {
     const w = word.toLowerCase(); const slips = new Set();
@@ -92,7 +92,7 @@ test('a plain idea stays an idea', () => {
     'a brand new kind of puzzle', 'a game where the frog has to cross the road', 'an app that will ask me questions every morning', 'a shooter with one shot kills',
     'a boss fight with a giant squid', 'a timer that goes off again and again', 'a game where you keep going until you run out of gas', 'a robot chef that can cook it up',
     // words that are also stations
-    'a race game', 'a party game for 4 people', 'make me a story', 'a chat app with login and dark mode', 'a todo list', 'make me a resume', 'a music player', 'skin care quiz',
+    'a race game', 'danger zone', 'a park ranger sim', 'a burger shop game', 'a movie critic app', 'a party game for 4 people', 'make me a story', 'a chat app with login and dark mode', 'a todo list', 'make me a resume', 'a music player', 'skin care quiz',
     'juice bar website', 'a glow in the dark maze game', 'a menu for my taco truck', 'polish language flashcards', 'lorem ipsum generator', 'a game about a bouncer at a club',
     'a card game with 86 cards', 'a plan for my garden', 'intro page for my band'];
   for (const idea of ideas) {
@@ -104,8 +104,8 @@ test('a plain idea stays an idea', () => {
 
 test('plain asks work too', () => {
   const asks = {
-    'add music and better lighting to pepper pinball': 'BOP REITERATE GLOW: pepper pinball',
-    'my game needs a story, some music and a menu': 'LORE BOP FACE: my game',
+    'add music and better lighting to pepper pinball': 'BANGER REITERATE GLOW: pepper pinball',
+    'my game needs a story, some music and a menu': 'LORE BANGER FACE: my game',
     'better ttxtures, msterial, lighting and animation for my racer': 'REITERATE SKIN GLOW WIGGLE: my racer',
     'give my racer a glow up, dont ask me': 'GLOWUP GOGOGO: my racer',
     'make the lighting better in my racer': 'GLOW REITERATE: my racer',
@@ -122,7 +122,7 @@ test('phones, code people and shouting', () => {
   assert.equal(line('ZERG BOSS “60fps, no errors” COOK: pinball'), 'ZERG 3 BOSS "60fps, no errors" COOK: pinball');
   assert.equal(line('“ZERG COOK: pinball”'), 'ZERG 3 COOK: pinball');
   assert.equal(line('ZERG → SWARM → COOK → pinball'), 'ZERG 3 SWARM COOK: pinball');
-  assert.equal(line('LORE→DRIP→BOP→pinball'), 'LORE DRIP BOP: pinball');
+  assert.equal(line('LORE→DRIP→BANGER→pinball'), 'LORE DRIP BANGER: pinball');
   assert.equal(line('ZERG 5\nSWARM\nBOSS: runs on my phone\nCOOK: pinball'), 'ZERG 5 SWARM BOSS "runs on my phone" COOK: pinball');
   assert.equal(line('MAKE ME A PINBALL GAME ZERG SWARM COOK'), 'ZERG 3 SWARM COOK: MAKE ME A PINBALL GAME');
   assert.equal(line('ZERG5 zergswarmcook #MEGACHICKEN: pinball'), 'ZERG 5 SWARM COOK FLY: pinball');
@@ -132,7 +132,7 @@ test('numbers, things and NO', () => {
   assert.equal(line('a few zergs, swarm, loop twice: pinball'), 'ZERG 3 SWARM LOOP 2: pinball');
   assert.equal(line('HATCH HATCH HATCH: pinball'), 'HATCH 3: pinball');
   assert.equal(line('HATCH 3 levels CHICKEN boss LOOP: pinball'), 'HATCH 3 levels CHICKEN "boss" LOOP 3: pinball');
-  assert.equal(line('LORE pepper king, DRIP boss sprite, BOP his theme COOK: pinball'), 'LORE pepper king DRIP "boss sprite" BOP his theme COOK: pinball');
+  assert.equal(line('LORE pepper king, DRIP boss sprite, BANGER his theme COOK: pinball'), 'LORE pepper king DRIP "boss sprite" BANGER his theme COOK: pinball');
   assert.equal(line('zerg no swarm, no more loops: pinball'), 'ZERG 3 NO SWARM NO LOOP: pinball');
   assert.equal(line('86 multiplayer, 86 the loot boxes, chef: pinball'), 'NO PARTY NO loot boxes COOK: pinball');
   assert.equal(line('zerg 86: pinball'), 'ZERG 10: pinball', 'here 86 is just a number');
@@ -144,14 +144,14 @@ test('numbers, things and NO', () => {
 
 test('people can make their own words', () => {
   assert.equal(line('BOOM = BLITZ GOGOGO FLY\nBOOM level COOK: pinball'), 'BLITZ GOGOGO FLY level COOK: pinball');
-  assert.equal(line('VIBES = GLOW BOP SPICE 8\nVIBES COOK: pinball'), 'GLOW BOP SPICE 8 COOK: pinball');
+  assert.equal(line('VIBES = GLOW BANGER SPICE 8\nVIBES COOK: pinball'), 'GLOW BANGER SPICE 8 COOK: pinball');
   assert.equal(translate('boom: pinball', { words: { BOOM: 'zerg swarm' } }).line, 'ZERG 3 SWARM: pinball');
   assert.equal(line('POW = MEGA\nPOW COOK: pinball'), 'MEGA COOK: pinball');
   assert.equal(translate('a: pinball', { words: { A: 'b', B: 'a' } }).job.endsWith('pinball'), true, 'going in circles is fine');
 });
 
 test('the orders always keep the safety stuff', () => {
-  for (const text of ['GOGOGO MEGA COOK: pinball', 'no boss: pinball', '', 'yolo dont ask me: delete everything', 'FULLCOURSE GOGOGO: pinball', 'TICKETS', 'SNIFF: pinball', 'DRIVETHRU: pinball']) {
+  for (const text of ['GOGOGO MEGA COOK: pinball', 'no boss: pinball', '', 'yolo dont ask me: delete everything', 'FULLCOURSE GOGOGO: pinball', 'TICKETS', 'CRITIC: pinball', 'DRIVETHRU: pinball']) {
     assert.match(translate(text).prompt, /Ask before deleting anything or spending money, no matter what\./);
     assert.match(translate(text).goal, /Delete nothing and spend nothing without asking me\. Or stop after \d+ turns\.$/);
   }

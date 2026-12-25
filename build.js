@@ -10,7 +10,7 @@ const version = VERSION.replace(/\.0$/, '');
 
 // AI tools read this at the start of every chat to decide when to load the skill, so every word costs.
 const description = 'Reads hype words as build orders. Use when someone types ZERG, SWARM, HATCH, BOSS, LOOP, GOGOGO, COOK, '
-  + 'PREP, TICKETS, SNIFF, SIMMER, LORE, DRIP, JUICE, BOUNCER or POLISH in any spelling, slang or emoji, says things like '
+  + 'PREP, TICKETS, CRITIC, SIMMER, LORE, DRIP, JUICE, BOUNCER or POLISH in any spelling, slang or emoji, says things like '
   + '"let him cook" or "go crazy", or wants a game or app planned, polished or split into tickets. Says how to split the work, '
   + 'what done means and how to spend fewer tokens.';
 
@@ -73,7 +73,7 @@ const THINGS = { // what a station can be about
   SKIN: ['rusty metal', 'wet stone', 'old wood', 'candy floor'],
   GLOW: ['cave torches', 'neon signs', 'sunrise', 'headlights'],
   WIGGLE: ['running cat', 'coin spin', 'waving flag', 'door opening'],
-  BOP: ['theme song', 'rain', 'level up jingle', 'engine hum'],
+  BANGER: ['theme song', 'rain', 'level up jingle', 'engine hum'],
   FACE: ['pause menu', 'settings', 'score bar', 'checkout page'],
   JUICE: ['jump', 'first five minutes', 'empty states', 'swipe to delete'],
   GUTS: ['save files', 'enemy brain', 'price math', 'flipper physics'],
@@ -84,7 +84,7 @@ const THINGS = { // what a station can be about
 const names = (ok) => Object.keys(WORDS).filter((w) => w !== 'NO' && ok(WORDS[w]));
 const STATIONS = names((w) => w.station);
 const COMBOS = names((w) => w.is);
-const MOVES = ['PREP', 'ZERG', 'SWARM', 'HATCH', 'CHICKEN', 'FLY', 'LOOP', 'BOSS', 'REITERATE', 'SNIFF', 'BLITZ', 'GOGOGO', 'SIMMER', 'SPICE', 'COOK'];
+const MOVES = ['PREP', 'ZERG', 'SWARM', 'HATCH', 'CHICKEN', 'FLY', 'LOOP', 'BOSS', 'REITERATE', 'CRITIC', 'BLITZ', 'GOGOGO', 'SIMMER', 'SPICE', 'COOK'];
 
 function examples(want = 1000) {
   let seed = 86;

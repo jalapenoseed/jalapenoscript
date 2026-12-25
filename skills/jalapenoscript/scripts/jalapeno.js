@@ -1,5 +1,5 @@
 /*!
- * JalapeñoScript v0.5.0
+ * JalapeñoScript v0.5.1
  * The JavaScript of vibecoding. MIT License, (c) 2026 Jalapeño Seed Productions
  *
  * One file, no dependencies. Works in Node and in a plain <script> tag.
@@ -20,7 +20,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const VERSION = '0.5.0';
+  const VERSION = '0.5.1';
   const MAX = 10; // nobody needs ZERG 9999
   const AT_ONCE = 4; // agents at a time when nobody says how many
 
@@ -245,18 +245,18 @@
       nouns: ['resume', 'next'],
       not: ['start over', 'from scratch', 'start fresh', 'clean slate'],
     },
-    SNIFF: {
-      use: 'SNIFF',
+    CRITIC: {
+      use: 'CRITIC',
       does: 'a fresh agent tries to break it',
       short: 'a fresh agent reviews',
       like: 'code review',
       order: 'When it is built, have a fresh agent that did not build it try to break it. Give it the build and the tests, not your reasoning. Fix what it finds.',
       alone: "Build nothing. Try to break it like a stranger would, then list what is wrong, worst first, with proof.",
       no: 'No review needed.',
-      also: ['sniff test', 'double check', 'try to break it', 'poke holes', 'sanity check', '👃',
-        'smell test', 'break it', 'double check it', 'look it over', 'find the bugs', 'roast it', 'red team it',
+      also: ['double check', 'roast it', 'try to break it', 'poke holes', 'sanity check', '🧐',
+        'break it', 'double check it', 'look it over', 'find the bugs', 'tear it apart', 'red team it',
         'whats wrong with it', 'poke holes in it', 'proofread', '🔍', '🕵'],
-      nouns: ['review', 'code review', 'second opinion', 'fresh eyes', 'audit', 'inspect', 'inspection', 'inspector',
+      nouns: ['review', 'code review', 'second opinion', 'fresh eyes', 'food critic', 'audit', 'inspect', 'inspection', 'inspector',
         'health inspector', 'critique', 'taste test', 'bug hunt', 'red team', 'roast', 'nitpick'],
     },
     SIMMER: {
@@ -373,9 +373,9 @@
         'walk cycle', 'run cycle', 'idle animation', 'ragdoll', 'mocap', 'squash and stretch', 'wobble', 'jiggle',
         'bounce', 'dance', '💃'],
     },
-    BOP: {
+    BANGER: {
       station: true,
-      use: 'BOP x',
+      use: 'BANGER x',
       does: 'music, sound',
       short: 'sound',
       app: 'sounds for taps and alerts',
@@ -385,7 +385,7 @@
       no: 'No sound.',
       also: ['sound', 'music', 'audio', 'sfx', 'soundtrack', '🎵',
         'sounds', 'song', 'songs', 'tune', 'tunes', 'theme song', 'theme music', 'background music', 'sound effects',
-        'sound effect', 'sound design', 'voice acting', 'voiceover', 'voices', 'bgm', 'ost', 'ambience', 'banger', 'bangers',
+        'sound effect', 'sound design', 'voice acting', 'voiceover', 'voices', 'bgm', 'ost', 'ambience',
         'melody', '🎶', '🔊', '🎧', '🥁'],
     },
     FACE: {
@@ -410,7 +410,7 @@
       short: 'UX',
       app: 'easy, quick, obvious',
       boss: 'every press answers in 100 ms, a first-timer needs no help',
-      after: ['FACE', 'WIGGLE', 'BOP', 'HATCH', 'CHICKEN', 'FLY'],
+      after: ['FACE', 'WIGGLE', 'BANGER', 'HATCH', 'CHICKEN', 'FLY'],
       think: 2,
       no: 'No extra effects.',
       also: ['ux', 'feel', 'game feel', 'onboarding', 'feedback', '🧃',
@@ -507,8 +507,8 @@
     },
     CUTSCENE: {
       use: 'CUTSCENE',
-      is: 'LORE DRIP WIGGLE BOP',
-      does: 'one story scene: LORE DRIP WIGGLE BOP',
+      is: 'LORE DRIP WIGGLE BANGER',
+      does: 'one story scene: LORE DRIP WIGGLE BANGER',
       no: 'No cutscenes.',
       also: ['lights camera action', 'roll the tape', '🎬', '🎥'],
       nouns: ['cut scene', 'cinematic', 'trailer', 'intro scene', 'opening scene', 'ending scene', 'story scene'],
@@ -524,8 +524,8 @@
     },
     SLOWCOOK: {
       use: 'SLOWCOOK',
-      is: 'PREP LOOP REITERATE SNIFF',
-      does: 'do it right: PREP LOOP REITERATE SNIFF',
+      is: 'PREP LOOP REITERATE CRITIC',
+      does: 'do it right: PREP LOOP REITERATE CRITIC',
       no: 'No need to be that thorough.',
       also: ['slow cook', 'low and slow', 'do it right', 'do it properly', 'no shortcuts', '🍲',
         'slow cook it', 'dont cut corners', 'let it marinate', 'marinate', '🥘', '🐢'],
@@ -533,9 +533,9 @@
     },
     FULLCOURSE: {
       use: 'FULLCOURSE',
-      is: 'PREP SWARM LORE GUTS DRIP BOP PARTY SKIN WIGGLE FACE GLOW JUICE BOUNCER NITRO SNIFF',
-      does: 'all 12 stations, planned and checked: PREP SWARM, everything, SNIFF',
-      rule: 'PREP SWARM, all 12 stations, SNIFF',
+      is: 'PREP SWARM LORE GUTS DRIP BANGER PARTY SKIN WIGGLE FACE GLOW JUICE BOUNCER NITRO CRITIC',
+      does: 'all 12 stations, planned and checked: PREP SWARM, everything, CRITIC',
+      rule: 'PREP SWARM, all 12 stations, CRITIC',
       order: "Skip any ticket that doesn't fit this job and say so.",
       no: 'Not the whole menu.',
       also: ['give it the works', 'everything on it', 'all the fixings', 'the whole enchilada', 'soup to nuts', '🍽',
@@ -564,7 +564,7 @@
   /* These set the mood for the whole job instead of being a step. */
   const MOODS = new Set(['COOK', 'BLITZ', 'GOGOGO', 'SIMMER', 'SPICE']);
   /* Saying these twice means the same as saying them once. */
-  const ONCE = new Set([...MOODS, 'PREP', 'TICKETS', 'LEFTOVERS', 'SNIFF', ...NAMES.filter(isCombo)]);
+  const ONCE = new Set([...MOODS, 'PREP', 'TICKETS', 'LEFTOVERS', 'CRITIC', ...NAMES.filter(isCombo)]);
   const COUNTS = new Set(['ZERG', 'SWARM', 'HATCH', 'CHICKEN', 'FLY', 'LOOP', 'REITERATE', 'SPICE']);
   const SPAWNS = new Set(['HATCH', 'CHICKEN', 'FLY']);
   const takesX = (word) => SPAWNS.has(word) || isStation(word) || word === 'NO';
@@ -576,9 +576,9 @@
     'meta mesa vega sega book took hook rook nook cool cork crook brook coot blit fry fly ply ' +
     'digger master easter caster passive brother mother cookie cookies omega glitz thatch ross bloop sloop ' +
     'booster roster unbearable boso bosozoku zorg ' +
-    // PREP, TICKETS, SNIFF, SIMMER, SPICE
+    // PREP, TICKETS, CRITIC, SIMMER, SPICE
     'pre prey rep peep prop pep perp pockets rockets jackets buckets nickels picket pickets tickles stickers crickets ' +
-    'ticks ticked ticker tickers rackets packets trinkets sockets thickets sickest stiff snuff skiff spiff sister summer ' +
+    'ticks ticked ticker tickers rackets packets trinkets sockets thickets sickest sister summer ' +
     'silver gimme singer hammer timer bummer simpler swimmer summers timber sinner sitter swimmers hummer slammer ' +
     'sicker limber glimmer shimmer skimmer slimmer dimmer trimmer zimmer simper sinker space spike spite spine spices ' +
     'splice spire spied price ' +
@@ -586,7 +586,8 @@
     'love lose lord wore sore core tore bore lone lure fore lora lori lorem lobe ore lowe lode gore drop trip rip grip ' +
     'dip drab drag drops trips skip sin spin ski kin shin skid skis skim skit akin blow slow grow low flow plow glob ' +
     'single jingle giggles mingle giggle juggle tingle haggle goggle goggles wiggly wriggly wedge ' +
-    // FACE, JUICE, GUTS, NITRO, PARTY, BOUNCER, POLISH, GLOWUP
+    // BANGER, FACE, JUICE, GUTS, NITRO, PARTY, BOUNCER, POLISH, GLOWUP
+    'danger ranger hanger manger anger banner banker banter badger bagger banged ' +
     'fact race fake fate ace pace fame faced fare fade lace mace dace farce fave facet guys gets guns nuts puts cuts gut ' +
     'outs gums buts huts gust gusts gutsy intro intros vitro part patty partly parry arty pasty parity younger ' +
     'counter bunker ounce bounced ounces founder boulder bouncy pounce blunder bounces police policy foolish polite ' +
@@ -612,8 +613,8 @@
   /* Too short for the typo finder to work out on its own. */
   const MANGLED = { lup: 'LOOP', lewp: 'LOOP', kuk: 'COOK', cuk: 'COOK', kewk: 'COOK', chkn: 'CHICKEN',
     fli: 'FLY', flai: 'FLY', fyl: 'FLY', lfy: 'FLY', fky: 'FLY', baws: 'BOSS', bawss: 'BOSS', bawse: 'BOSS', swm: 'SWARM', htch: 'HATCH',
-    bopp: 'BOP', boop: 'BOP', bpo: 'BOP', obp: 'BOP', blp: 'BOP', bpp: 'BOP', guttz: 'GUTS', gutz: 'GUTS', fayce: 'FACE',
-    snif: 'SNIFF', loar: 'LORE', partay: 'PARTY', jooce: 'JUICE', drivethrough: 'DRIVETHRU' };
+    guttz: 'GUTS', gutz: 'GUTS', fayce: 'FACE',
+    loar: 'LORE', partay: 'PARTY', jooce: 'JUICE', drivethrough: 'DRIVETHRU' };
   const FILLER = set('a an the and then so but or of to with for in on at it its is are be do does ' +
     'please pls plz just lol lmao bro bruh dude man yo hey hi ok okay um umm uh like basically kinda ' +
     'sorta literally really very i im ill we you your youre me my us our want wanna need gonna get got ' +
@@ -633,7 +634,7 @@
   const PUSH = set('add adds adding need needs more some new extra another update tune boost enhance rework');
   const BOSS_THINGS = set('fight room battle arena intro theme level name names sprite');
   const TELLS = set('where that which who when while how about whose if because'); // what comes after describes the idea
-  const DO_IT = new Set(['continue', 'polish', 'optimize', 'optimise', 'animate', 'remaster', 'reskin', 'sniff', 'glow up', 'glowup', 'double check']); // polish pinball
+  const DO_IT = new Set(['continue', 'polish', 'optimize', 'optimise', 'animate', 'remaster', 'reskin', 'glow up', 'glowup', 'double check']); // polish pinball
   const DO_THE = set('resume review plan secure prototype audit inspect proofread critique roast prep'); // review my pinball game
 
   const THE = set('a an the my your his her our their this that these some');
@@ -747,7 +748,7 @@
     if (q.length >= 3) {
       for (const word of NAMES) {
         const t = word.toLowerCase();
-        consider(t, { word, kind: 'typo' }, t.length <= 3 ? 0 : t.length <= 5 ? 1 : 2);
+        consider(t, { word, kind: 'typo' }, t.length <= 3 ? 0 : t.length <= 6 ? 1 : 2);
       }
       if (!best) for (const [a, hit] of singles) if (hit.kind === 'also' && !hit.off && a.length >= 7) consider(a, hit, 1);
     }
@@ -846,7 +847,11 @@
   const isNot = (t) => Boolean(t.cut || (NOT.has(t.plain) && !(t.hit && t.hit.len > 1)));
   const cuts = (t) => Boolean(t.cut || CUTS.has(t.plain));
 
-  const beside = (toks, i, step) => { let j = i + step; while (toks[j] && (toks[j].inside || toks[j].type === 'quote')) j += step; return toks[j]; }; // skips "quoted things"
+  const beside = (toks, i, step) => { // the next word over, skipping "quoted things" and the NO in front of them
+    let j = i + step;
+    while (toks[j] && (toks[j].inside || toks[j].type === 'quote' || (wordy(toks[j]) && isNot(toks[j])))) j += step;
+    return toks[j];
+  };
 
   /* How much does this stretch of words look like a program? */
   function weigh(toks, strict) {
@@ -1354,11 +1359,11 @@
   const one = (s) => s.replace(/ies$/i, 'y').replace(/(ss|sh|ch|x)es$/i, '$1').replace(/([^s])s$/i, '$1');
   const bare = (job) => job.replace(/^(?:(?:please|pls|yo|hey|can (?:you|u)|i want(?: you)?(?: to)?|make|build|create|cook|give)(?: me| us)?\s+)+/i, '');
 
-  /* Nothing to build: TICKETS shows the list, SNIFF on its own only looks. Returns which one, or nothing. */
+  /* Nothing to build: TICKETS shows the list, CRITIC on its own only looks. Returns which one, or nothing. */
   function looksOnly(r) {
     const doing = r.items.filter((it) => !it.off && !['GOGOGO', 'SIMMER', 'SPICE', 'BOSS', 'NO'].includes(it.word));
     if (doing.length === 1 && doing[0].word === 'TICKETS') return 'TICKETS';
-    if (doing.length && doing[0].word === 'SNIFF' && doing.slice(1).every((it) => isStation(it.word))) return 'SNIFF';
+    if (doing.length && doing[0].word === 'CRITIC' && doing.slice(1).every((it) => isStation(it.word))) return 'CRITIC';
     return '';
   }
 
@@ -1483,8 +1488,8 @@
     if (moods.length) out.push('', 'The whole time:', ...moods.map((s) => '- ' + s));
 
     if (look) {
-      out.push('', look === 'TICKETS' ? WORDS.TICKETS.order : WORDS.SNIFF.alone);
-      if (look === 'SNIFF' && list.length) out.push('Only look at:', ...list.map((t) => `- ${t.what}: ${t.boss}`));
+      out.push('', look === 'TICKETS' ? WORDS.TICKETS.order : WORDS.CRITIC.alone);
+      if (look === 'CRITIC' && list.length) out.push('Only look at:', ...list.map((t) => `- ${t.what}: ${t.boss}`));
     } else {
       const steps = [];
       if (on('LEFTOVERS')) steps.push(say(on('LEFTOVERS'), r));
@@ -1500,12 +1505,12 @@
           : 'Go one by one. A ticket is ready when everything after its <- is done.');
         if (on('LOOP')) steps.push(`Each ticket gets ${on('LOOP').n} tries at its boss. Still standing? Mark it [!], say why, move on.${harder(on('LOOP'))}`);
       } else if (on('PREP')) steps.push(say(on('PREP'), r));
-      const done = new Set(['BOSS', 'SNIFF', 'PREP', 'LEFTOVERS', 'TICKETS', 'NO', ...(board ? ['ZERG', 'SWARM', 'LOOP'] : [])]);
+      const done = new Set(['BOSS', 'CRITIC', 'PREP', 'LEFTOVERS', 'TICKETS', 'NO', ...(board ? ['ZERG', 'SWARM', 'LOOP'] : [])]);
       for (const it of all) {
         if (it.off || MOODS.has(it.word) || done.has(it.word) || (board && (isStation(it.word) || SPAWNS.has(it.word)))) continue;
         steps.push(say(it, r));
       }
-      if (on('SNIFF')) steps.push(say(on('SNIFF'), r));
+      if (on('CRITIC')) steps.push(say(on('CRITIC'), r));
       if (steps.length) out.push('', 'In this order:', ...steps.map((s, k) => `${k + 1}. ${s}`));
     }
 
@@ -1661,7 +1666,7 @@
 
 You speak JalapeñoScript now. A line of these words is a program. Run it on the idea after the colon.
 
-    PREP SWARM LORE pepper king, DRIP his portrait, BOP his theme LOOP COOK: pepper pinball
+    PREP SWARM LORE pepper king, DRIP his portrait, BANGER his theme LOOP COOK: pepper pinball
 
 ## Moves: how to work
 

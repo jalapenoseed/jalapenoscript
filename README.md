@@ -3,7 +3,7 @@
 The JavaScript of vibecoding. You yell hype words, your AI knows exactly what to do, and you can't spell them wrong.
 
 ```
-PREP SWARM LORE pepper king, DRIP his portrait, BOP his theme LOOP COOK: pepper pinball
+PREP SWARM LORE pepper king, DRIP his portrait, BANGER his theme LOOP COOK: pepper pinball
 ```
 
 That line plans the job as tickets, writes the story first, draws the portrait and scores the theme at the same time, retries whatever fails its test, and finishes like the best chef alive.
@@ -30,8 +30,8 @@ Forgot the words? Can't spell? Never saw this page in your life? Doesn't matter.
 | `chop it up, everybody at once, keep trying until it works, chef: pinball` | `ZERG 3 SWARM LOOP 3 BOSS "it works" COOK: pinball` |
 | `make me a pinball game, make it huge, dont ask me stuff` | `FLY GOGOGO: make me a pinball game` |
 | `pinball needs better lighting and a story` | `REITERATE GLOW LORE: pinball` |
-| `polish the ttxtures and sounds in pinball` | `POLISH SKIN BOP: pinball` |
-| `86 the music, surprise me: pinball` | `NO BOP SPICE 7: pinball` |
+| `polish the ttxtures and sounds in pinball` | `POLISH SKIN BANGER: pinball` |
+| `86 the music, surprise me: pinball` | `NO BANGER SPICE 7: pinball` |
 | `take your time, ask me first: pinball` | `NO BLITZ NO GOGOGO: pinball` |
 | `👾🐝🥚🔁⚡🍳: pinball` | `ZERG 3 SWARM HATCH LOOP 3 BLITZ COOK: pinball` |
 | `zerg(5).swarm().cook("pinball")` | `ZERG 5 SWARM COOK: pinball` |
@@ -63,7 +63,7 @@ A word it has never heard of is a vibe. It sets the mood and nothing breaks.
 | `PREP` | write the tickets first, then build | plan mode | plan first, map it out, mise en place, 📋 |
 | `TICKETS` | show what's done, cooking and left | `queue.status()` | whats left, where are we, status, 🎫 |
 | `LEFTOVERS` | carry on from the tickets, not the old chat | `git stash pop` | continue, keep going, carry on, 🥡 |
-| `SNIFF` | a fresh agent tries to break it | code review | double check, fresh eyes, poke holes, 👃 |
+| `CRITIC` | a fresh agent tries to break it | code review | double check, roast it, fresh eyes, 🧐 |
 | `SIMMER` | the least effort that still beats BOSS | `--effort low` | save tokens, low heat, dont overthink it, 🪙 |
 | `SPICE n` | how wild to get, 0 to 10 | `temperature` | surprise me, get weird, get creative, 🌶 |
 | `NO x` | leave x out, or turn a word off | `delete` | 86, skip, cut, without |
@@ -81,7 +81,7 @@ Point one at something or leave it open: `DRIP`, `DRIP boss sprite`. Each one co
 | `SKIN x` | textures, materials | surfaces, themes | no seams, no stretching, same sharpness everywhere |
 | `GLOW x` | lighting, shadows, mood | depth, light and dark mode | what matters stands out, even in the darkest scene |
 | `WIGGLE x` | animation | transitions, little movements | clean loops, no sliding feet, never delays input |
-| `BOP x` | music, sound | sounds for taps and alerts | no clipping, clean loops, mute works |
+| `BANGER x` | music, sound | sounds for taps and alerts | no clipping, clean loops, mute works |
 | `FACE x` | screens, menus, HUD | pages, forms, buttons | fits phone to big screen, nothing cut off, 4.5:1 text contrast |
 | `JUICE x` | UX, how it feels to use | easy, quick, obvious | every press answers in 100 ms, a first-timer needs no help |
 | `GUTS x` | rules, logic, saving | logic, data, backend | start to finish with no errors, saves load back the same |
@@ -97,12 +97,12 @@ Every PARTY brings a BOUNCER. Connect people and the security ticket shows up by
 |---|---|---|
 | `POLISH` | finish what's already there: SKIN GLOW WIGGLE JUICE NITRO PARTY BOUNCER | shine it up, finishing touches, 💅 |
 | `GLOWUP` | make it look amazing: DRIP SKIN GLOW WIGGLE FACE | make it pretty, makeover, remaster, 💄 |
-| `CUTSCENE` | one story scene: LORE DRIP WIGGLE BOP | cinematic, trailer, 🎬 |
+| `CUTSCENE` | one story scene: LORE DRIP WIGGLE BANGER | cinematic, trailer, 🎬 |
 | `DRIVETHRU` | quick and cheap, just to try it: BLITZ SIMMER GOGOGO | prototype, whip it up, microwave it, 🍟 |
-| `SLOWCOOK` | do it right: PREP LOOP REITERATE SNIFF | low and slow, no shortcuts, 🍲 |
-| `FULLCOURSE` | all 12 stations, planned and checked: PREP SWARM, everything, SNIFF | the works, everything on it, 🍽 |
+| `SLOWCOOK` | do it right: PREP LOOP REITERATE CRITIC | low and slow, no shortcuts, 🍲 |
+| `FULLCOURSE` | all 12 stations, planned and checked: PREP SWARM, everything, CRITIC | the works, everything on it, 🍽 |
 
-`POLISH GLOW BOP` polishes only the lighting and sound. Or make your own: `BOOM = BLITZ GOGOGO FLY`.
+`POLISH GLOW BANGER` polishes only the lighting and sound. Or make your own: `BOOM = BLITZ GOGOGO FLY`.
 
 ## Tickets
 
@@ -135,7 +135,7 @@ node jalapeno.js --next
 | `PREP` | Plan first. You see the tickets and say go. |
 | `ZERG 4 SWARM` | Subagents, each with its own ticket and its own files. |
 | `LOOP 5 BOSS "all tests pass"` | A goal loop with a real finish line and a limit. |
-| `SNIFF` | A review by an agent that didn't write the code. |
+| `CRITIC` | A review by an agent that didn't write the code. |
 | `SIMMER` | Lower effort, smaller model, fewer tokens. |
 | `LEFTOVERS` | A new chat that starts from the list instead of the old conversation. |
 
@@ -166,7 +166,7 @@ Those are their numbers, not ours. Nobody has put JalapeñoScript itself through
 
 - **Words first, then a colon, then your idea.** No colon? It works that out too.
 - **Numbers are optional.** Leave them off and you get 3 parts, 4 agents at once, 3 tries and spice level 7. Ask for 9999 and you get 10, because that's your token bill.
-- **After a word in CAPS, lowercase words are the thing it's about.** `HATCH volcano level`, `BOP his theme`.
+- **After a word in CAPS, lowercase words are the thing it's about.** `HATCH volcano level`, `BANGER his theme`.
 - **BOSS is the finish line.** `BOSS "60fps, no errors"`. No BOSS? Stations bring their own, and anything else gets a test written before it's built.
 - **GOGOGO never covers deleting things or spending money.** It always asks first.
 
