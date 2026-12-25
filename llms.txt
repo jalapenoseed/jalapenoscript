@@ -11,7 +11,7 @@ To speak it, read the pocket version and follow it. It's six lines and works wit
 
 ## Start here
 
-- [Pocket version](POCKET.md): the whole language in about 420 tokens
+- [Pocket version](POCKET.md): the whole language in about 430 tokens
 - [The rules](JALAPENOSCRIPT.md): every detail, on one page
 - [Agent skill](skills/jalapenoscript/SKILL.md): for any tool that reads SKILL.md. Install with `npx skills add jalapenoseed/jalapenoscript`
 

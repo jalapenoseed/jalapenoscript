@@ -16,7 +16,7 @@ That line plans the job as tickets, writes the story first, draws the portrait a
 npx skills add jalapenoseed/jalapenoscript -g
 ```
 
-**You chat with an AI.** Paste [POCKET.md](POCKET.md) into it. That's the whole language in about 420 tokens, small enough to live in your `AGENTS.md` or `CLAUDE.md`. Want every detail? Paste [JALAPENOSCRIPT.md](JALAPENOSCRIPT.md) instead.
+**You chat with an AI.** Paste [POCKET.md](POCKET.md) into it. That's the whole language in about 430 tokens, small enough to live in your `AGENTS.md` or `CLAUDE.md`. Want every detail? Paste [JALAPENOSCRIPT.md](JALAPENOSCRIPT.md) instead.
 
 Then yell.
 
@@ -146,8 +146,8 @@ Using a tool with a `/goal` command? `node jalapeno.js --goal "LOOP 5 COOK: pinb
 | | Tokens |
 |---|---|
 | The skill, installed but not in use | about 120 |
-| The skill, in use | about 740 |
-| The pocket version | about 420 |
+| The skill, in use | about 750 |
+| The pocket version | about 430 |
 | The full page | about 1,290 |
 | Typing `polish pinball` | 4 |
 | The written orders that stands for | about 430 |
