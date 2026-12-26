@@ -512,15 +512,21 @@ void main() {
   window.realism = { effects: EFFECTS.map((e) => e[0]), draw(o) { Object.assign(now, (o && o.on) || now); if (o && o.look) [yaw, pitch] = o.look; if (o && o.scale) scale = o.scale; draw((o && o.time) || 0); gl.finish(); } };
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let clock = 0, last = 0, slow = 0, quick = 0;
+  let clock = 0, last = 0, slow = 0, quick = 0, before = 0, most = Math.max(1.25, Math.min(window.devicePixelRatio || 1, 2));
+  function pace(dt) { // as sharp as this screen can be without dropping frames
+    if (dt > 42 || (before && dt > 22)) { slow++; quick = 0; } else if (dt < 19) { quick++; slow = Math.max(0, slow - 1); } else quick = 0;
+    if (slow > 6) { // too much. undo the last step up and stay there, or go softer
+      if (before) most = scale = before; else scale = Math.max(.3, scale * .84);
+      slow = before = 0;
+    }
+    if (quick > 90) { before = 0; if (scale < most) { before = scale; scale = Math.min(most, scale * 1.12); } quick = 0; }
+  }
   const makeRoom = () => { lift = still ? 0 : Math.max(0, document.querySelector('.panel').offsetHeight - 110) / 2 / innerHeight; };
   addEventListener('resize', makeRoom);
   function frame(ms) {
     const dt = Math.min(200, ms - last); last = ms;
     clock += calm ? 0 : dt / 1000;
-    if (dt > 42) { slow++; quick = 0; } else if (dt < 19) { quick++; slow = Math.max(0, slow - 1); } else quick = 0;
-    if (slow > 6 && scale > .3) { scale = Math.max(.3, scale * .84); slow = 0; } // keep it moving on small phones
-    if (quick > 90 && scale < 1.25) { scale = Math.min(1.25, scale * 1.1); quick = 0; }
+    pace(dt);
     const ease = 1 - Math.pow(.0015, dt / 1000);
     now.forEach((v, i) => { const to = held ? 0 : want[i]; now[i] = Math.abs(to - v) < .01 ? to : v + (to - v) * ease; });
     yaw += (toYaw + (calm ? 0 : .05 * Math.sin(clock * .13)) - yaw) * ease; pitch += (toPitch - pitch) * ease;
@@ -528,7 +534,10 @@ void main() {
     requestAnimationFrame(frame);
   }
   if (still) setup();
-  else requestAnimationFrame(() => setTimeout(() => { setup(); about(3); makeRoom(); last = performance.now(); requestAnimationFrame(frame); })); // let the page show up first
+  else requestAnimationFrame(() => setTimeout(() => {
+    try { setup(); } catch (e) { $('sorry').textContent = 'This phone or browser can\'t run the scene. Try it on a newer one.'; $('sorry').hidden = false; throw e; }
+    about(3); makeRoom(); last = performance.now(); requestAnimationFrame(frame);
+  })); // let the page show up first
 
   /* ---------- the switches ---------- */
   const about = (i) => {
