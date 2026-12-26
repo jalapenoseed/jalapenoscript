@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>REALISM</title>
+<meta name="description" content="Ten effects that make a scene look real, with a switch for each one. Part of JalapeñoScript.">
+<meta name="theme-color" content="#0c1511">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bowlby-one@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5/700.css">
+<style>
+  :root { --ink: #f3f6ec; --night: #0c1511; --on: #ffd75e; --type: 'Courier Prime', 'Courier New', monospace; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: var(--night); color: var(--ink); font: 400 17px/1.4 var(--type); overflow: hidden; -webkit-text-size-adjust: 100%; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+  header { position: fixed; top: 0; left: 0; right: 0; padding: calc(18px + env(safe-area-inset-top)) 20px 40px; pointer-events: none;
+    background: linear-gradient(rgba(12, 21, 17, .62), rgba(12, 21, 17, 0)); }
+  h1 { font: 400 30px/1 'Bowlby One', Impact, sans-serif; margin: 0 0 6px; }
+  header p { margin: 0; max-width: 34em; }
+  .panel { position: fixed; left: 0; right: 0; bottom: 0; padding: 44px 0 calc(16px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(12, 21, 17, 0), rgba(12, 21, 17, .74) 52px); }
+  #about { margin: 0 20px 12px; min-height: 2.8em; max-width: 44em; }
+  #about b { color: var(--on); }
+  .switches { display: flex; gap: 8px; overflow-x: auto; list-style: none; margin: 0; padding: 4px 20px; scrollbar-width: none; }
+  .switches::-webkit-scrollbar { display: none; }
+  .switches li { flex: none; }
+  button { font: 700 16px/1.2 var(--type); min-height: 46px; padding: 8px 14px; border: 2px solid var(--ink); border-radius: 4px; background: rgba(12, 21, 17, .55); color: var(--ink); cursor: pointer; -webkit-user-select: none; user-select: none; }
+  button[aria-pressed="true"] { background: var(--on); border-color: var(--on); color: #22200c; }
+  button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  #none { display: block; width: calc(100% - 40px); margin: 12px 20px 0; touch-action: none; }
+  #none.held { background: var(--ink); color: var(--night); }
+  @media (min-width: 900px) { .switches { flex-wrap: wrap; } #none { width: auto; } }
+  #sorry { position: fixed; inset: 0; display: grid; place-items: center; padding: 40px; text-align: center; background: var(--night); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Two wet jalapeños on a rock in a misty pool at sunrise"></canvas>
+<header>
+  <h1>REALISM</h1>
+  <p>Turn one off and see what you lose. Drag to look around.</p>
+</header>
+<div class="panel">
+  <p id="about" aria-live="polite"></p>
+  <ul class="switches" id="switches"></ul>
+  <button id="none" type="button">Hold to see it with none of them</button>
+</div>
+<p id="sorry" hidden>This one needs WebGL 2, and your browser doesn't have it turned on.</p>
+
+<script id="scene" type="x-shader/x-fragment">#version 300 es
+// REALISM: ten effects in one shader. MIT License, (c) 2026 Jalapeño Seed Productions.
+// Every effect is its own function, so take the ones you need. The math is the same in Three.js, Godot and Unreal.
+precision highp float;
+precision highp sampler3D;
+uniform vec2 uSize;
+uniform float uTime;
+uniform vec2 uLook;      // yaw, pitch
+uniform float uLift;     // moves the picture up, out from under the buttons
+uniform float uOn[10];   // one switch per effect, 0 to 1
+uniform sampler3D uNoise;
+uniform sampler2D uPebbles;
+out vec4 color;
+
+#define NOISE   uOn[0]
+#define NORMALS uOn[1]
+#define ROUGH   uOn[2]
+#define SSS     uOn[3]
+#define AO      uOn[4]
+#define SHADOWS uOn[5]
+#define MIRROR  uOn[6]
+#define CAUSTIC uOn[7]
+#define RIM     uOn[8]
+#define FOG     uOn[9]
+
+const vec3 SUN_DIR = normalize(vec3(-.78, .50, -.46));  // behind and to the left, so light comes through the peppers
+const vec3 SUN = vec3(1., .72, .45) * 8.5;
+const vec3 SKY = vec3(.33, .48, .70);
+const vec3 PLAIN = vec3(.45, .49, .56);   // what water shows when nothing is mirrored in it
+const float PI = 3.14159265;
+
+/* ---------- 1. procedural noise: 5 octaves, each twice as fine and half as strong ---------- */
+
+float noise(vec3 p) { // smooth random values, 0 to 1
+  vec3 i = floor(p), f = fract(p);
+  f = f * f * (3. - 2. * f);
+  return textureLod(uNoise, (i + f + .5) / 32., 0.).r;
+}
+float fbm(vec3 p, int octaves) {
+  float sum = 0., strength = .5, total = 0.;
+  for (int i = 0; i < octaves; i++) {
+    sum += strength * noise(p); total += strength;
+    p = p * 2.03 + 17.3; strength *= .5;
+  }
+  return sum / total;
+}
+
+/* ---------- the shapes ---------- */
+
+float ellipsoid(vec3 p, vec3 r) { float a = length(p / r), b = length(p / (r * r)); return a * (a - 1.) / b; }
+float blend(float a, float b, float k) { float h = max(k - abs(a - b), 0.) / k; return min(a, b) - h * h * k * .25; }
+mat3 facing(vec3 up, float spin) { // local y points along `up`
+  vec3 y = normalize(up), x = normalize(cross(abs(y.y) > .95 ? vec3(1, 0, 0) : vec3(0, 1, 0), y)), z = cross(x, y);
+  float c = cos(spin), s = sin(spin);
+  return mat3(x * c + z * s, y, z * c - x * s);
+}
+
+const vec3 P1 = vec3(.20, .535, .16), P2 = vec3(-.30, .585, -.34);
+mat3 TURN1, TURN2; // set once at the top of main()
+
+vec3 toPepper(vec3 p, vec3 at, mat3 turn, float bend) { p = (p - at) * turn; p.x -= bend * p.y * p.y; return p; }
+float pepperBody(vec3 q, float len, float fat) { // a bent capsule, wide at the shoulders, blunt at the tip
+  float y = clamp(q.y, -len, len), t = (y + len) / (2. * len);
+  float r = fat * mix(.52, 1., smoothstep(-.12, .72, t)) * (1. - .10 * smoothstep(.80, 1., t));
+  return length(q - vec3(0, y, 0)) - r;
+}
+float pepperStem(vec3 q, float len, float fat) {
+  vec3 c = q - vec3(0, len + fat * .92, 0);
+  float a = atan(c.x, c.z);
+  float cap = ellipsoid(c + vec3(0, .035, 0), vec3(fat * (.62 + .07 * cos(a * 5.)), .05, fat * (.62 + .07 * cos(a * 5.))));
+  vec3 s = c; s.x -= .55 * s.y * s.y; s.y = c.y - clamp(c.y, 0., .27);
+  return blend(cap, length(s) - (.042 + .016 * smoothstep(.16, .27, c.y)), .06);
+}
+
+float rocks(vec3 p) {
+  float d = ellipsoid(p - vec3(-.06, -.10, -.12), vec3(1.30, .50, .82));
+  d = min(d, ellipsoid(p - vec3(1.95, -.30, -1.15), vec3(.85, .58, .70)));
+  d = min(d, ellipsoid(p - vec3(-2.25, -.26, -1.5), vec3(.95, .74, .80)));
+  d = min(d, ellipsoid(p - vec3(-1.42, -.33, .62), vec3(.46, .42, .40)));
+  d = min(d, ellipsoid(p - vec3(1.28, -.36, .72), vec3(.36, .40, .34)));
+  if (d < .25) d -= NOISE * (.24 * (fbm(p * 1.9 + 3., 3) - .5) + .040 * (noise(p * 9.) - .5));
+  return d;
+}
+float bedHeight(vec2 p) {
+  return -.44 - .10 * smoothstep(-.4, -4., p.y) + NOISE * (.10 * textureLod(uPebbles, p * .62, 0.).r + .10 * (noise(vec3(p * .9, 2.)) - .5) + .012 * noise(vec3(p * 9., 5.)));
+}
+
+// distance to the nearest thing, and which one it is: 1 rock, 2 pool floor, 3 green pepper, 4 red pepper, 5 stems
+vec2 world(vec3 p) {
+  vec2 d = vec2(rocks(p), 1.);
+  float bed = p.y > .05 ? p.y + .30 : (p.y - bedHeight(p.xz)) * .8; // skip the detail when it is nowhere near
+  if (bed < d.x) d = vec2(bed, 2.);
+  float near = length(p - vec3(-.05, .56, -.1)) - 1.;
+  if (near < .1) {
+    vec3 a = toPepper(p, P1, TURN1, .13), b = toPepper(p, P2, TURN2, .16);
+    float g = pepperBody(a, .50, .205), r = pepperBody(b, .46, .200);
+    if (g < .05) g -= NOISE * .016 * (noise(a * vec3(9., 3., 9.)) - .5);
+    if (r < .05) r -= NOISE * .016 * (noise(b * vec3(9., 3., 9.) + 7.) - .5);
+    float s = min(pepperStem(a, .50, .205), pepperStem(b, .46, .200));
+    if (g < d.x) d = vec2(g, 3.);
+    if (r < d.x) d = vec2(r, 4.);
+    if (s < d.x) d = vec2(s, 5.);
+  } else if (near < d.x) d.x = near;
+  return vec2(d.x * .86, d.y);
+}
+float bulk(vec3 p) { // the same scene without details, for things nobody looks at closely
+  vec3 a = toPepper(p, P1, TURN1, .13), b = toPepper(p, P2, TURN2, .16);
+  return min(min(ellipsoid(p - vec3(-.06, -.10, -.12), vec3(1.30, .50, .82)), ellipsoid(p - vec3(-2.25, -.26, -1.5), vec3(.95, .74, .80))),
+    min(pepperBody(a, .50, .205), pepperBody(b, .46, .200)));
+}
+
+vec2 march(vec3 from, vec3 dir, float far, int steps) { // walk until something is hit. x is how far, y is what
+  float t = .002; vec2 h = vec2(0);
+  for (int i = 0; i < steps; i++) {
+    h = world(from + dir * t);
+    if (h.x < .0006 + .0007 * t) return vec2(t, h.y);
+    t += h.x;
+    if (t > far || (dir.y > 0. && from.y + dir.y * t > 1.32)) { t = far + 1.; break; } // nothing up there
+  }
+  return vec2(t > far ? -1. : t, h.y);
+}
+vec3 slope(vec3 p, float e) { // which way the surface faces
+  vec2 k = vec2(1, -1);
+  return normalize(k.xyy * world(p + k.xyy * e).x + k.yyx * world(p + k.yyx * e).x + k.yxy * world(p + k.yxy * e).x + k.xxx * world(p + k.xxx * e).x);
+}
+
+/* ---------- 2. normal mapping: tilt the normal by the slope of finer noise ---------- */
+
+vec3 bump(vec3 n, vec3 p, float scale, float amount, int octaves) {
+  vec2 e = vec2(.35, 0);
+  float c = fbm(p * scale, octaves);
+  vec3 g = vec3(fbm(p * scale + e.xyy, octaves), fbm(p * scale + e.yxy, octaves), fbm(p * scale + e.yyx, octaves)) - c;
+  return normalize(n - amount * (g - dot(g, n) * n));
+}
+vec3 droplets(vec3 p, inout vec3 n, float scale, float keep) { // beads of water. returns how much bead is here in x
+  vec3 cell = floor(p * scale), best = vec3(9.);
+  for (int x = 0; x < 2; x++) for (int y = 0; y < 2; y++) for (int z = 0; z < 2; z++) {
+    vec3 c = cell + vec3(x, y, z) + sign(fract(p * scale) - .5) * .5 - .5;
+    vec3 r = vec3(noise(c * 1.73 + .37), noise(c * 2.31 + 5.1), noise(c * 1.91 + 9.7));
+    float size = r.x > keep ? .16 + .30 * (r.x - keep) / (1. - keep) : 0.;
+    vec3 to = p * scale - (c + .5 + (r - .5) * .9);
+    float d = length(to) / max(size, .0001);
+    if (size > 0. && d < best.x) best = vec3(d, size, 0.);
+    if (size > 0. && d < 1.) n = normalize(n + 1.15 * (to / size) * smoothstep(1., .75, d));
+  }
+  return vec3(smoothstep(1., .9, best.x), best.yz);
+}
+
+/* ---------- 5. ambient occlusion: how closed in is this spot? ---------- */
+
+float occlusion(vec3 p, vec3 n) {
+  float dark = 0., weight = 1.;
+  for (int i = 1; i <= 5; i++) {
+    float h = .015 + .055 * float(i);
+    dark += weight * max(0., h - world(p + n * h).x);
+    weight *= .72;
+  }
+  return mix(1., clamp(1. - 2.9 * dark, 0., 1.), AO);
+}
+
+/* ---------- 6. soft directional shadows: sharp where things touch, blurry further away ---------- */
+
+float shadow(vec3 p, vec3 n) {
+  if (SHADOWS < .01) return 1.;
+  float open = 1., t = .02;
+  for (int i = 0; i < 26; i++) {
+    float h = world(p + n * .006 + SUN_DIR * t).x;
+    open = min(open, .5 + .5 * h / (.045 * t + .002)); // the light is a small disc, so shadows open up with distance
+    if (open < 0. || p.y + SUN_DIR.y * t > 1.32) break;
+    t += clamp(h, .02, .22);
+  }
+  open = max(open, 0.);
+  return mix(1., open * open * (3. - 2. * open), SHADOWS);
+}
+
+/* ---------- 8. water caustics: ripples act like lenses and draw bright lines ---------- */
+
+float caustics(vec2 p) { // two moving webs of lines. bright where they cross
+  float t = uTime * .30, web = 0.;
+  for (int i = 0; i < 2; i++) {
+    vec2 q = p * (i == 0 ? 2.6 : 3.9) + float(i) * 5.3;
+    q += .55 * (vec2(noise(vec3(q * .9, t)), noise(vec3(q * .9 + 13., t + 4.))) - .5) * 2.;
+    float ridge = max(0., 1. - abs(2. * noise(vec3(q, t * .8 + float(i) * 9.)) - 1.) * 1.35);
+    float two = ridge * ridge; web += two * two * two * ridge * (i == 0 ? 1. : .75);
+  }
+  return web * web * .8 + web * .35;
+}
+
+/* ---------- the air and the sky ---------- */
+
+vec3 sky(vec3 d) {
+  float s = max(dot(d, SUN_DIR), 0.), up = max(d.y, 0.);
+  vec3 c = mix(vec3(1.18, .66, .36), vec3(.15, .33, .66), pow(up, .46));
+  c += vec3(1., .52, .24) * (.75 * pow(dot(d, SUN_DIR) * .5 + .5, 7.) + 1.3 * pow(s, 48.) + 26. * pow(s, 1800.));
+  float a = atan(d.x, -d.z);
+  float line = .020 + .070 * noise(vec3(a * 4., 1., 0.)) + .030 * noise(vec3(a * 23., 4., 0.)) + .030 * noise(vec3(a * 90., 9., 0.)) * noise(vec3(a * 31., 6., 0.));
+  return mix(c, mix(vec3(.05, .075, .07), c * .5, .42), .92 * smoothstep(line + .004, line - .004, d.y)); // far hills
+}
+
+/* ---------- 3. roughness, and light on a physically based surface ---------- */
+
+struct Surface { vec3 albedo; float rough; float coat; vec3 inside; float thin; };
+
+float ggx(float nh, float rough) { float a = rough * rough, d = max(nh * nh * (a * a - 1.) + 1., 1e-4); return min(a * a / (PI * d * d), 60.); }
+vec3 fresnel(float c, vec3 f0) { return f0 + (1. - f0) * pow(clamp(1. - c, 0., 1.), 5.); }
+float specular(vec3 n, vec3 v, vec3 l, float rough) {
+  vec3 h = normalize(v + l);
+  float nv = max(dot(n, v), .02), nl = max(dot(n, l), 0.), k = (rough + 1.) * (rough + 1.) / 8.;
+  return ggx(clamp(dot(n, h), 0., 1.), rough) * nl / (4. * (nl * (1. - k) + k) * (nv * (1. - k) + k)) * fresnel(dot(h, v), vec3(.04)).x;
+}
+
+Surface surfaceAt(vec3 p, float what, inout vec3 n) {
+  Surface s = Surface(vec3(.3), .35, 0., vec3(0), 0.);
+  if (what < 2.5) { // rock and pool floor
+    float big = fbm(p * 2.3 + 8., 4), fine = fbm(p * 14., 3);
+    vec4 peb = textureLod(uPebbles, p.xz * .62, 0.);
+    vec3 stone = mix(vec3(.20, .185, .17), vec3(.40, .355, .30), smoothstep(.3, .7, big)) * mix(.62, 1.25, fine);
+    stone = mix(stone, vec3(.10, .13, .055), .75 * smoothstep(.52, .70, fbm(p * 3.1 + 21., 4)) * smoothstep(.1, .8, n.y)); // moss
+    vec3 sand = vec3(.50, .41, .29) * mix(.72, 1.12, fine), pebble = mix(vec3(.15, .17, .18), vec3(.46, .33, .23), peb.g) * mix(.7, 1.2, fine);
+    vec3 floorColor = mix(sand, pebble, peb.b);
+    s.albedo = mix(vec3(.30, .28, .25), what < 1.5 ? stone : floorColor, NOISE);
+    float puddle = what < 1.5 ? smoothstep(.54, .50, big) * smoothstep(.86, .95, n.y) * smoothstep(.0, .12, p.y) : 0.; // only where it is flat enough to hold water
+    float wet = max(smoothstep(.24, .05, p.y + .34 * (big - .5)), puddle);
+    s.albedo *= mix(1., .46, wet * ROUGH);
+    s.rough = mix(.26, mix(mix(.66, .97, fine), mix(.10 + .24 * fine, .03, puddle), wet), ROUGH);
+    if (NORMALS > 0.) n = normalize(mix(n, bump(n, p, 26., 1.9 - 1.3 * wet, 3), NORMALS * (what < 1.5 ? 1. : .6)));
+    n = normalize(mix(n, vec3(0, 1, 0), .92 * puddle * ROUGH)); // puddles lie flat, so they mirror the sky
+  } else {
+    bool stem = what > 4.5, red = what > 3.5 && !stem;
+    vec3 a = toPepper(p, P1, TURN1, .13), b = toPepper(p, P2, TURN2, .16);
+    vec3 q = red || (stem && length(b - vec3(0, .6, 0)) < length(a - vec3(0, .6, 0))) ? b : a;
+    float around = fbm(q * vec3(7., 2.2, 7.) + 3., 4);
+    vec3 skin = red ? mix(vec3(.36, .010, .006), vec3(.56, .045, .010), around) : mix(vec3(.020, .070, .012), vec3(.060, .150, .022), around);
+    if (!red) skin = mix(skin, vec3(.016, .030, .012), .7 * smoothstep(.62, .78, fbm(q * vec3(3., 1.6, 3.) + 9., 3))); // dark blush
+    float cork = smoothstep(.665, .72, fbm(q * vec3(24., 3.2, 24.) + 40., 3)) * smoothstep(.52, .60, fbm(q * 2.4 + 5., 2)) * (stem ? 0. : 1.); // the stretch marks real jalapeños get
+    vec3 flat_ = red ? vec3(.46, .02, .01) : vec3(.04, .11, .018);
+    s.albedo = stem ? mix(vec3(.10, .15, .035), mix(vec3(.07, .11, .025), vec3(.17, .19, .06), fbm(q * vec3(30., 5., 30.), 3)), NOISE) : mix(flat_, mix(skin, vec3(.36, .27, .15), cork * .8), NOISE);
+    s.inside = stem ? vec3(.25, .42, .05) : red ? vec3(1., .10, .02) : vec3(.38, .72, .05);
+    s.thin = stem ? .5 : 1.;
+    float smudge = fbm(q * 5. + 13., 4);
+    s.rough = mix(.24, stem ? .74 : mix(.13, .52, smoothstep(.36, .64, smudge)) + cork * .35, ROUGH);
+    s.coat = stem ? 0. : 1.;
+    vec3 smoothN = n;
+    if (NORMALS > 0.) {
+      n = bump(n, q * vec3(1., stem ? .3 : .45, 1.), stem ? 46. : 30., (stem ? 1.5 : .30) + cork * 1.6, 2);
+      if (!stem) { float bead = droplets(p, n, 15., .60).x; bead = max(bead, droplets(p + 3.1, n, 31., .66).x); s.rough = mix(s.rough, .06, bead * ROUGH); }
+      n = normalize(mix(smoothN, n, NORMALS));
+    }
+  }
+  return s;
+}
+
+/* ---------- 4. subsurface scattering: light that goes in one side and comes out the other ---------- */
+
+vec3 through(vec3 p, vec3 n, vec3 v, Surface s) {
+  float inside = 0.;
+  for (int i = 1; i <= 6; i++) inside += clamp(.5 - 22. * world(p - n * .01 + SUN_DIR * (.05 * float(i))).x, 0., 1.) * .05; // how much pepper is in the way
+  float glow = pow(clamp(dot(v, -normalize(SUN_DIR + n * .35)) * .65 + .35, 0., 1.), 2.2);
+  float wrap = pow(clamp(dot(n, SUN_DIR) * .5 + .5, 0., 1.), 2.);
+  return s.inside * SUN * s.thin * exp(-inside * 8.) * (.045 * wrap + .36 * glow);
+}
+
+/* ---------- everything on one point ---------- */
+
+vec3 shade(vec3 p, vec3 ray, float what, float t, bool full) {
+  vec3 v = -ray, geo = slope(p, .0012 + .0008 * t), n = geo;
+  Surface s = surfaceAt(p, what, n);
+  float under = step(p.y, -.002);
+  float ao = occlusion(p, geo);
+  float lit = shadow(p, geo);
+  float nl = max(dot(n, SUN_DIR), 0.), nv = clamp(dot(n, v), 0., 1.);
+  vec3 sun = SUN * lit;
+  vec2 hit = p.xz + SUN_DIR.xz / SUN_DIR.y * -p.y; // where this ray of light came through the surface
+  float lines = caustics(hit * .85);
+  if (under > .5) sun *= exp(p.y * vec3(1.6, .7, .6)) * mix(1., .30 + 4.6 * lines, CAUSTIC);
+
+  vec3 c = s.albedo / PI * sun * nl;                                                         // sun
+  vec3 above = mix(vec3(.10, .095, .08), SKY, .5 + .5 * n.y) + vec3(.30, .17, .09) * max(dot(n, normalize(vec3(-.6, .1, -.7))), 0.);
+  c += s.albedo * above * ao * 1.15;                                                         // sky
+  c += sun * specular(n, v, SUN_DIR, max(s.rough, .05)) * (under > .5 ? .2 : 1.);
+  if (full && under < .5) {                                                                  // the sky mirrored in the surface
+    vec3 r = reflect(ray, n);
+    float gloss = pow(1. - s.rough, 2.), f = fresnel(nv, vec3(.04)).x;
+    c += mix(above, sky(normalize(vec3(r.x, max(r.y, .02), r.z))), gloss) * f * ao * (gloss * 1.25 + .08) * smoothstep(-.35, .15, r.y);
+  }
+  if (what > 2.5 && SSS > 0.) c += through(p, geo, v, s) * mix(.35, 1., lit) * SSS;
+  if (under < .5) {
+    float bounce = max(-n.y * .7 + .45, 0.) * exp(-p.y * 3.2);
+    c += CAUSTIC * s.albedo * SUN * .55 * caustics(vec2(p.x + p.z * .4, p.y * 1.5) * 1.6 + 3.) * bounce * ao;     // caustics thrown back up
+    /* 9. fresnel rim light: edges catch the light behind them */
+    float rim = pow(1. - nv, 3.5) * smoothstep(-.1, .7, dot(ray, SUN_DIR) + .35 * n.y + .1);
+    c += RIM * vec3(1., .66, .40) * (full ? 2.6 : .5) * rim * ao * mix(.45, 1., lit);
+  }
+  return c;
+}
+
+/* ---------- 7. planar reflection: the pool is a flat mirror, bent a little by ripples ---------- */
+
+vec3 ripples(vec2 p, float t) { // the water's normal
+  if (NORMALS < .01) return vec3(0, 1, 0);
+  vec3 q = vec3(p.x * 2.2, p.y * 3.4, uTime * .30);
+  vec2 e = vec2(.4, 0);
+  float c = fbm(q, 4);
+  vec2 g = (vec2(fbm(q + e.xyy, 4), fbm(q + e.yxy, 4)) - c) * .30 * NORMALS / (1. + .10 * t); // calmer far away, or it sparkles
+  return normalize(vec3(-g.x, 1., -g.y));
+}
+
+vec3 water(vec3 p, vec3 ray, float t) {
+  vec3 n = ripples(p.xz, t);
+  float f = fresnel(max(dot(n, -ray), 0.), vec3(.02)).x;
+  // down: bend the view and look at the floor through colored water
+  vec3 down = refract(ray, n, 1. / 1.33);
+  vec2 h = t > 12. ? vec2(-1., 0.) : march(p, down, 3.2, 44); // too far away to see the bottom
+  float deep = h.x < 0. ? 3.2 : h.x;
+  vec3 murk = vec3(.022, .060, .052), floorLight = h.x < 0. ? murk : shade(p + down * h.x, down, h.y, t + h.x, false);
+  vec3 c = mix(mix(murk, floorLight, exp(-deep * vec3(.95, .42, .40))), murk, smoothstep(5., 12., t));
+  // up: what the mirror sees
+  vec3 up = reflect(ray, n); up.y = abs(up.y) + .003;
+  vec3 seen = PLAIN;
+  if (MIRROR > .01) {
+    vec2 m = t > 12. ? vec2(-1., 0.) : march(p + vec3(0, .004, 0), up, 9., 52);
+    vec3 there = p + up * m.x;
+    seen = m.x > 0. && there.y > 0. ? shade(there, up, m.y, t + m.x, false) : sky(up);
+    seen = mix(PLAIN, seen, MIRROR);
+  }
+  vec3 half_ = normalize(SUN_DIR - ray);
+  return mix(c, seen, f) + SUN * .10 * pow(max(dot(n, half_), 0.), 900.) * MIRROR;
+}
+
+/* ---------- 10. volumetric fog: walk through the mist and add up the light in it ---------- */
+
+vec4 mist(vec3 from, vec3 ray, float far, float dither) { // rgb is glow, a is how much still gets through
+  float clear_ = 1., steps = 13., reach = min(far, 11.), size = reach / steps; vec3 glow = vec3(0);
+  float toSun = dot(ray, SUN_DIR), g = .72;
+  float phase = (1. - g * g) / pow(1. + g * g - 2. * g * toSun, 1.5) * .28; // brighter when you look at the sun
+  for (float i = 0.; i < steps; i++) {
+    vec3 p = from + ray * size * (i + dither);
+    float thick = exp(-max(p.y, 0.) * 2.6) * smoothstep(.25, .85, fbm(p * vec3(.75, 1.7, .75) + vec3(uTime * .035, 0, uTime * .02), 3) + .12) * .62 * smoothstep(1.6, 5.2, size * i + .4) + .010;
+    float open = p.y > 1. ? 1. : smoothstep(-.02, .20, bulk(p + SUN_DIR * .32)) * smoothstep(-.05, .45, bulk(p + SUN_DIR * .9)); // rocks and peppers cut shafts in it
+    float pass = exp(-thick * size);
+    glow += clear_ * (1. - pass) * (SUN * phase * mix(1., open, SHADOWS) * .34 + vec3(.62, .56, .52) * .60);
+    clear_ *= pass;
+  }
+  return vec4(glow, clear_);
+}
+
+vec3 film(vec3 x) { // filmic tone mapping: bright things roll off instead of clipping
+  x = mat3(.59719, .076, .0284, .35458, .90834, .13383, .04823, .01566, .83777) * x;
+  x = (x * (x + .0245786) - .000090537) / (x * (.983729 * x + .4329510) + .238081);
+  return clamp(mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602) * x, 0., 1.);
+}
+
+void main() {
+  TURN1 = facing(vec3(-.93, .30, .12), 1.2); TURN2 = facing(vec3(.80, .34, -.42), 4.);
+  vec2 uv = (gl_FragCoord.xy - vec2(.5, .5 + uLift) * uSize) / min(uSize.x, uSize.y * .78);
+  float tall = smoothstep(1.1, .6, uSize.x / uSize.y);
+  float yaw = uLook.x, pitch = uLook.y, away = mix(3.1, 3.9, tall);
+  vec3 target = vec3(.0, mix(.34, .20, tall), -.05);
+  vec3 eye = target + away * vec3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch));
+  vec3 fwd = normalize(target - eye), side = normalize(cross(fwd, vec3(0, 1, 0))), top = cross(side, fwd);
+  vec3 ray = normalize(fwd * 1.75 + side * uv.x + top * uv.y);
+  float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
+
+  float surface = ray.y < 0. ? min(-eye.y / ray.y, 400.) : 1e3, far = min(surface, 14.);
+  vec2 h = march(eye, ray, far, 84);
+  vec3 c; float t = far;
+  if (h.x > 0.) { t = h.x; c = shade(eye + ray * t, ray, h.y, t, true); }
+  else if (ray.y < 0.) c = water(eye + ray * surface, ray, surface);
+  else c = sky(ray);
+
+  if (FOG > .01) { vec4 m = mist(eye, ray, t, grain); c = mix(c, c * m.a + m.rgb, FOG); }
+  c = film(c * 1.18);
+  c = mix(vec3(dot(c, vec3(.2126, .7152, .0722))), c, 1.14);
+  c = pow(max(c, 0.), vec3(1. / 2.2));
+  vec2 edge = gl_FragCoord.xy / uSize - .5;
+  c *= 1. - .42 * dot(edge, edge);
+  color = vec4(c + (grain - .5) / 255., 1.);
+}
+</script>
+
+<script>
+(function () {
+  const EFFECTS = [
+    ['Procedural noise', 'No two spots match. Off, and every rock is the same clay.'],
+    ['Normal mapping', 'Grain, water beads, ripples. Off, and it\'s molded plastic.'],
+    ['Roughness map', 'Wet shines, dry doesn\'t. Off, and it\'s all one varnish.'],
+    ['Subsurface scattering', 'Sun goes in one side and glows out the other. Off, and they\'re painted wood.'],
+    ['Ambient occlusion', 'Cracks and corners get less light. Off, and things float.'],
+    ['Soft shadows', 'Sharp up close, blurry further out. Off, and nothing has weight.'],
+    ['Planar reflection', 'The pool mirrors the scene. Off, and it\'s a gray sheet.'],
+    ['Water caustics', 'Ripples bend sunlight into moving lines. Off, and the pool goes dead.'],
+    ['Fresnel rim light', 'Edges catch the light behind them. Off, and shapes sink in.'],
+    ['Volumetric fog', 'Mist the light moves through. Off, and the air is empty.'],
+  ];
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('view');
+  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: /[?&]still/.test(location.search) });
+  if (!gl) { $('sorry').hidden = false; return; }
+
+  /* ---------- the raw ingredients, made here so there is nothing to download ---------- */
+  let seed = 7;
+  const random = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
+  const cube = new Uint8Array(32 * 32 * 32).map(() => random() * 256);
+  function pebbles(size, count) { // round stones half buried in sand: height, color, is it a stone
+    const cells = Array.from({ length: count * count }, () => ({ x: random(), y: random(), tint: random(), r: random() < .38 ? 0 : .20 + .46 * random() ** 2, turn: random() * 3.14, flat: .6 + .4 * random() }));
+    const out = new Uint8Array(size * size * 4);
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const u = x / size * count, v = y / size * count, cx = Math.floor(u), cy = Math.floor(v);
+      let high = 0, tint = 0;
+      for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) {
+        const c = cells[((cy + j + count) % count) * count + (cx + i + count) % count];
+        if (!c.r) continue;
+        const dx = cx + i + c.x - u, dy = cy + j + c.y - v, cos = Math.cos(c.turn), sin = Math.sin(c.turn);
+        const d = Math.hypot(dx * cos + dy * sin, (dy * cos - dx * sin) / c.flat) / c.r;
+        const h = d < 1 ? c.r * 1.4 * Math.sqrt(1 - d * d) : 0;
+        if (h > high) { high = h; tint = c.tint; }
+      }
+      const k = (y * size + x) * 4;
+      out[k] = 255 * Math.min(1, high); out[k + 1] = 255 * tint; out[k + 2] = 255 * Math.min(1, high * 9); out[k + 3] = 255;
+    }
+    return out;
+  }
+  function texture(unit, kind, filter, upload) {
+    gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(kind, gl.createTexture());
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); upload();
+    for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(kind, p, gl.REPEAT);
+    gl.texParameteri(kind, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(kind, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  }
+
+  const build = (type, source) => {
+    const sh = gl.createShader(type); gl.shaderSource(sh, source); gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(sh));
+    return sh;
+  };
+  let at;
+  function setup() {
+    const program = gl.createProgram();
+    gl.attachShader(program, build(gl.VERTEX_SHADER, '#version 300 es\nvoid main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0., 1.); }'));
+    gl.attachShader(program, build(gl.FRAGMENT_SHADER, $('scene').textContent.trim()));
+    gl.linkProgram(program); gl.useProgram(program); gl.bindVertexArray(gl.createVertexArray());
+    at = (name) => gl.getUniformLocation(program, name);
+    texture(0, gl.TEXTURE_3D, gl.LINEAR, () => gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, 32, 32, 32, 0, gl.RED, gl.UNSIGNED_BYTE, cube));
+    texture(1, gl.TEXTURE_2D, gl.LINEAR, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 512, 512, 0, gl.RGBA, gl.UNSIGNED_BYTE, stones));
+    gl.uniform1i(at('uNoise'), 0); gl.uniform1i(at('uPebbles'), 1);
+  }
+  const stones = pebbles(512, 13);
+  canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+  canvas.addEventListener('webglcontextrestored', setup);
+
+  /* ---------- drawing ---------- */
+  const want = EFFECTS.map(() => 1), now = EFFECTS.map(() => 1);
+  let lift = 0, held = false, yaw = .16, pitch = .125, toYaw = yaw, toPitch = pitch, scale = .7;
+  function draw(time) {
+    const w = Math.max(1, Math.round(canvas.clientWidth * scale)), h = Math.max(1, Math.round(canvas.clientHeight * scale));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    gl.viewport(0, 0, w, h);
+    gl.uniform2f(at('uSize'), w, h); gl.uniform1f(at('uTime'), time); gl.uniform2f(at('uLook'), yaw, pitch); gl.uniform1f(at('uLift'), lift);
+    gl.uniform1fv(at('uOn[0]'), now);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  const still = /[?&]still/.test(location.search); // for taking pictures: nothing moves until asked
+  window.realism = { effects: EFFECTS.map((e) => e[0]), draw(o) { Object.assign(now, (o && o.on) || now); if (o && o.look) [yaw, pitch] = o.look; if (o && o.scale) scale = o.scale; draw((o && o.time) || 0); gl.finish(); } };
+
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let clock = 0, last = 0, slow = 0, quick = 0;
+  const makeRoom = () => { lift = still ? 0 : Math.max(0, document.querySelector('.panel').offsetHeight - 110) / 2 / innerHeight; };
+  addEventListener('resize', makeRoom);
+  function frame(ms) {
+    const dt = Math.min(200, ms - last); last = ms;
+    clock += calm ? 0 : dt / 1000;
+    if (dt > 42) { slow++; quick = 0; } else if (dt < 19) { quick++; slow = Math.max(0, slow - 1); } else quick = 0;
+    if (slow > 6 && scale > .3) { scale = Math.max(.3, scale * .84); slow = 0; } // keep it moving on small phones
+    if (quick > 90 && scale < 1.25) { scale = Math.min(1.25, scale * 1.1); quick = 0; }
+    const ease = 1 - Math.pow(.0015, dt / 1000);
+    now.forEach((v, i) => { const to = held ? 0 : want[i]; now[i] = Math.abs(to - v) < .01 ? to : v + (to - v) * ease; });
+    yaw += (toYaw + (calm ? 0 : .05 * Math.sin(clock * .13)) - yaw) * ease; pitch += (toPitch - pitch) * ease;
+    if (!gl.isContextLost()) draw(clock);
+    requestAnimationFrame(frame);
+  }
+  if (still) setup();
+  else requestAnimationFrame(() => setTimeout(() => { setup(); about(3); makeRoom(); last = performance.now(); requestAnimationFrame(frame); })); // let the page show up first
+
+  /* ---------- the switches ---------- */
+  const about = (i) => {
+    const b = document.createElement('b'); b.textContent = EFFECTS[i][0] + (want[i] ? ' on. ' : ' off. ');
+    $('about').replaceChildren(b, EFFECTS[i][1]);
+  };
+  EFFECTS.forEach(([name], i) => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.textContent = name; b.setAttribute('aria-pressed', 'true');
+    b.onclick = () => { want[i] = want[i] ? 0 : 1; b.setAttribute('aria-pressed', String(Boolean(want[i]))); about(i); };
+    li.append(b); $('switches').append(li);
+  });
+  if (!still) $('about').textContent = 'Warming up the kitchen.';
+  const hold = (yes) => { held = yes; $('none').classList.toggle('held', yes); };
+  $('none').addEventListener('pointerdown', (e) => { $('none').setPointerCapture(e.pointerId); hold(true); });
+  for (const e of ['pointerup', 'pointercancel', 'blur']) $('none').addEventListener(e, () => hold(false));
+  $('none').addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); hold(true); } });
+  $('none').addEventListener('keyup', () => hold(false));
+  $('none').addEventListener('contextmenu', (e) => e.preventDefault());
+
+  let from = null;
+  canvas.addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY, toYaw, toPitch]; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!from) return;
+    toYaw = Math.max(-1.15, Math.min(1.15, from[2] - (e.clientX - from[0]) * .006));
+    toPitch = Math.max(.05, Math.min(.75, from[3] + (e.clientY - from[1]) * .005));
+  });
+  for (const e of ['pointerup', 'pointercancel']) canvas.addEventListener(e, () => { from = null; });
+})();
+</script>
+</body>
+</html>

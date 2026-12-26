@@ -1,5 +1,5 @@
 /*!
- * JalapeñoScript v0.5.1
+ * JalapeñoScript v0.6.0
  * The JavaScript of vibecoding. MIT License, (c) 2026 Jalapeño Seed Productions
  *
  * One file, no dependencies. Works in Node and in a plain <script> tag.
@@ -20,7 +20,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const VERSION = '0.5.1';
+  const VERSION = '0.6.0';
   const MAX = 10; // nobody needs ZERG 9999
   const AT_ONCE = 4; // agents at a time when nobody says how many
 
@@ -42,7 +42,8 @@
    *  boss   how you know it is done when nobody gives a BOSS
    *  after  the stations it waits for
    *  think  how hard to think about it: 2 is normal, 3 is hard
-   *  Their `also` lists are all nouns.
+   *  things slang that names the job itself, so "water caustics" stays on the ticket instead of turning into "lighting"
+   *  Everything in their lists only counts near other commands, like nouns do.
    *
    *  Combos come last. `is` lists the words they stand for.
    * ------------------------------------------------------------------ */
@@ -108,7 +109,7 @@
       no: "Don't go huge. Keep the size sensible.",
       n: 1,
       also: ['mega chicken', 'huge', 'giant', 'massive', 'to the moon', '🦅',
-        'phoenix', 'dragon', 'eagle', 'soar', 'gigantic', 'enormous', 'colossal', 'biggest',
+        'soar', 'gigantic', 'enormous', 'colossal', 'biggest',
         'epic', 'legendary', 'final form', 'take off', 'as big as possible', 'go big or go home', '🚀'],
     },
     BOSS: {
@@ -309,10 +310,10 @@
       after: [],
       think: 2,
       no: 'No story.',
-      also: ['story', 'dialogue', 'characters', 'plot', 'writing', '📖',
-        'stories', 'storyline', 'backstory', 'narrative', 'worldbuilding', 'world building', 'dialog', 'character',
-        'quest', 'quests', 'side quests', 'canon', 'myth', 'myths', 'saga', 'tale', 'tales', 'names', 'flavor text',
-        'item descriptions', 'copywriting', 'microcopy', 'wording', 'villain', 'villains', '📜'],
+      also: ['story', 'dialogue', 'characters', 'plot', 'writing', '📖', 'stories', 'storyline', 'narrative', 'worldbuilding', 'world building',
+        'dialog', 'character', 'canon', 'saga', 'tale', 'tales', 'names', 'copywriting', 'microcopy', 'wording', '📜'],
+      things: ['backstory', 'origin story', 'quests', 'side quests', 'myth', 'myths', 'flavor text', 'item descriptions', 'villain',
+        'villains'],
     },
     DRIP: {
       station: true,
@@ -324,10 +325,10 @@
       after: ['LORE'],
       think: 2,
       no: 'No new art.',
-      also: ['art', 'graphics', 'sprites', 'models', 'icons', '🎨',
-        'graphic', 'sprite', 'artwork', 'visuals', 'visual', 'illustration', 'illustrations', 'pixel art', 'concept art',
-        'character art', 'art style', 'art direction', '3d models', '3d model', 'meshes', 'mesh', 'icon', 'logo', 'gfx',
-        'drawings', 'aesthetic', 'aesthetics', 'color palette', 'colors', 'style', 'looks', '🖌'],
+      also: ['art', 'graphics', 'sprites', 'models', 'icons', '🎨', 'graphic', 'artwork', 'visuals', 'visual', 'art style', 'art direction', 'gfx',
+        'aesthetic', 'aesthetics', 'colors', 'style', 'looks', '🖌'],
+      things: ['sprite', 'sprite sheet', 'illustration', 'illustrations', 'pixel art', 'concept art', 'character art', 'key art', '3d models',
+        '3d model', 'meshes', 'mesh', 'icon', 'app icon', 'logo', 'drawings', 'color palette', 'portrait', 'portraits'],
     },
     SKIN: {
       station: true,
@@ -339,9 +340,12 @@
       after: ['DRIP'],
       think: 2,
       no: 'Leave the textures alone.',
-      also: ['textures', 'materials', 'texture', 'material', 'shaders', '🧱',
-        'shader', 'surfaces', 'surface', 'pbr', 'normal maps', 'normal map', 'roughness', 'uvs', 'uv map', 'uv maps',
-        'bump maps', 'bump map', 'skins', 'wood grain', 'decals', '🪵'],
+      also: ['textures', 'materials', 'texture', 'material', 'surfaces', '🧱', 'surface', 'skins', '🪵'],
+      things: ['shaders', 'shader', 'pbr', 'procedural noise', 'procedural texture', 'procedural textures', 'normal map', 'normal maps',
+        'normal mapping', 'roughness', 'roughness map', 'roughness maps', 'roughness mapping', 'subsurface scattering', 'subsurface', 'sss',
+        'bump map', 'bump maps', 'bump mapping', 'displacement', 'displacement map', 'displacement maps', 'parallax mapping',
+        'parallax occlusion mapping', 'triplanar', 'triplanar mapping', 'detail map', 'detail maps', 'clear coat', 'clearcoat', 'metalness',
+        'anisotropy', 'wetness', 'wet surfaces', 'weathering', 'surface imperfections', 'uvs', 'uv map', 'uv maps', 'wood grain', 'decals'],
     },
     GLOW: {
       station: true,
@@ -353,10 +357,13 @@
       after: ['SKIN'],
       think: 2,
       no: 'Leave the lighting alone.',
-      also: ['lighting', 'lights', 'shadows', 'bloom', 'light', '💡',
-        'shadow', 'sunlight', 'moonlight', 'sunset', 'golden hour', 'time of day', 'day night cycle', 'day and night',
-        'ray tracing', 'raytracing', 'global illumination', 'god rays', 'hdr', 'ambient light', 'mood lighting',
-        'atmosphere', 'fog', '🔦', '🌅'],
+      also: ['lighting', 'lights', 'light', 'mood lighting', 'illumination', '💡', '🔦', '🌅'],
+      things: ['shadow', 'shadows', 'soft shadows', 'directional shadows', 'soft directional shadows', 'contact shadows', 'ambient occlusion', 'ao',
+        'ssao', 'reflection', 'reflections', 'planar reflection', 'planar reflections', 'screen space reflections', 'ssr', 'caustics',
+        'water caustics', 'fresnel', 'fresnel rim light', 'rim light', 'rim lighting', 'fog', 'mist', 'haze', 'volumetric fog', 'volumetric light',
+        'volumetric lighting', 'god rays', 'light shafts', 'global illumination', 'bounce light', 'ray tracing', 'raytracing', 'path tracing',
+        'ambient light', 'sunlight', 'moonlight', 'sunset', 'golden hour', 'time of day', 'day night cycle', 'day and night', 'atmosphere', 'bloom',
+        'hdr', 'tone mapping', 'color grading', 'depth of field', 'dof', 'motion blur', 'lens flare'],
     },
     WIGGLE: {
       station: true,
@@ -368,10 +375,9 @@
       after: ['DRIP'],
       think: 2,
       no: 'Nothing moves.',
-      also: ['animation', 'animations', 'animate', 'motion', 'movement', '🕺',
-        'anim', 'anims', 'animating', 'rigging', 'rig', 'keyframes', 'tween', 'tweens', 'easing', 'transitions', 'transition',
-        'walk cycle', 'run cycle', 'idle animation', 'ragdoll', 'mocap', 'squash and stretch', 'wobble', 'jiggle',
-        'bounce', 'dance', '💃'],
+      also: ['animation', 'animations', 'animate', 'motion', 'movement', '🕺', 'anim', 'anims', 'animating', '💃'],
+      things: ['rigging', 'rig', 'keyframes', 'tween', 'tweens', 'easing', 'transitions', 'transition', 'walk cycle', 'run cycle', 'idle animation',
+        'ragdoll', 'mocap', 'squash and stretch', 'wobble', 'jiggle', 'bounce', 'dance', 'wind sway', 'inverse kinematics'],
     },
     BANGER: {
       station: true,
@@ -383,10 +389,9 @@
       after: ['LORE'],
       think: 2,
       no: 'No sound.',
-      also: ['sound', 'music', 'audio', 'sfx', 'soundtrack', '🎵',
-        'sounds', 'song', 'songs', 'tune', 'tunes', 'theme song', 'theme music', 'background music', 'sound effects',
-        'sound effect', 'sound design', 'voice acting', 'voiceover', 'voices', 'bgm', 'ost', 'ambience',
-        'melody', '🎶', '🔊', '🎧', '🥁'],
+      also: ['sound', 'music', 'audio', 'soundtrack', 'sounds', '🎵', 'sound design', '🎶', '🔊', '🎧', '🥁'],
+      things: ['sfx', 'song', 'songs', 'tune', 'tunes', 'theme song', 'theme music', 'background music', 'sound effects', 'sound effect',
+        'voice acting', 'voiceover', 'voices', 'bgm', 'ost', 'ambience', 'melody', 'jingle', 'footsteps'],
     },
     FACE: {
       station: true,
@@ -398,10 +403,9 @@
       after: ['DRIP', 'GUTS'],
       think: 2,
       no: 'No new screens.',
-      also: ['ui', 'menus', 'hud', 'screens', 'buttons', '🖥',
-        'menu', 'screen', 'button', 'interface', 'user interface', 'layout', 'gui', 'front end', 'frontend', 'main menu',
-        'title screen', 'start screen', 'settings screen', 'loading screen', 'health bar', 'font', 'fonts', 'typography',
-        'dark mode', 'mobile layout', 'responsive', '📱'],
+      also: ['ui', 'screens', 'interface', 'gui', 'user interface', '🖥', 'layout', 'front end', 'frontend', 'responsive', '📱'],
+      things: ['menu', 'menus', 'hud', 'button', 'buttons', 'screen', 'main menu', 'pause menu', 'title screen', 'start screen', 'settings screen',
+        'loading screen', 'health bar', 'minimap', 'font', 'fonts', 'typography', 'dark mode', 'mobile layout'],
     },
     JUICE: {
       station: true,
@@ -413,10 +417,10 @@
       after: ['FACE', 'WIGGLE', 'BANGER', 'HATCH', 'CHICKEN', 'FLY'],
       think: 2,
       no: 'No extra effects.',
-      also: ['ux', 'feel', 'game feel', 'onboarding', 'feedback', '🧃',
-        'juicy', 'user experience', 'usability', 'tutorial', 'controls', 'controller support', 'screen shake', 'screenshake',
-        'particles', 'particle effects', 'haptics', 'rumble', 'accessibility', 'a11y', 'easy to use', 'user friendly',
-        'intuitive', 'satisfying', 'punchy', 'crunchy', 'hit stop', 'quality of life', 'qol', 'feels good', '🎮'],
+      also: ['ux', 'feel', 'game feel', 'usability', 'user experience', '🧃', 'juicy', 'easy to use', 'user friendly', 'intuitive', 'satisfying',
+        'punchy', 'crunchy', 'feels good', 'quality of life', 'qol', '🎮'],
+      things: ['onboarding', 'feedback', 'tutorial', 'controls', 'touch controls', 'controller support', 'screen shake', 'screenshake', 'particles',
+        'particle effects', 'haptics', 'rumble', 'accessibility', 'a11y', 'hit stop'],
     },
     GUTS: {
       station: true,
@@ -428,10 +432,9 @@
       after: [],
       think: 3,
       no: "Don't touch the logic.",
-      also: ['code', 'logic', 'gameplay', 'mechanics', 'physics', '⚙',
-        'mechanic', 'engine', 'backend', 'back end', 'rules', 'systems', 'game logic', 'core loop', 'database', 'api',
-        'save system', 'saving', 'saves', 'collision', 'collisions', 'enemy ai', 'state machine', 'algorithm', 'algorithms',
-        'under the hood', 'refactor', 'plumbing', '🔧', '🧠'],
+      also: ['code', 'logic', 'gameplay', 'mechanics', 'systems', '⚙', 'rules', 'engine', 'game logic', 'under the hood', '🔧', '🧠'],
+      things: ['physics', 'mechanic', 'backend', 'back end', 'core loop', 'database', 'api', 'save system', 'saving', 'saves', 'collision',
+        'collisions', 'enemy ai', 'pathfinding', 'state machine', 'algorithm', 'algorithms', 'refactor', 'plumbing'],
     },
     NITRO: {
       station: true,
@@ -443,11 +446,11 @@
       after: ['GLOW', 'JUICE', 'PARTY'],
       think: 2,
       no: "Don't worry about speed yet.",
-      also: ['performance', 'fps', 'optimize', 'frame rate', 'load time', '🏎',
-        'optimise', 'optimization', 'optimisation', 'optimizing', 'optimize speed', 'optimizing speed', 'framerate', 'load times',
-        'loading time', 'loading speed', 'page speed', 'lag', 'no lag', 'less lag', 'stutter', 'run faster', 'runs faster',
-        'make it run faster', 'smooth', 'smoother', 'butter smooth', 'lightweight', 'memory leak', 'memory leaks',
-        'bundle size', 'file size', 'compress', 'caching', 'cache', '🚄'],
+      also: ['performance', 'optimize', 'fps', 'optimization', 'smoother', '🏎', 'optimise', 'optimisation', 'optimizing', 'optimize speed',
+        'optimizing speed', 'lag', 'no lag', 'less lag', 'run faster', 'runs faster', 'make it run faster', 'smooth', 'butter smooth', 'lightweight',
+        '🚄'],
+      things: ['frame rate', 'framerate', 'load time', 'load times', 'loading time', 'loading speed', 'page speed', 'stutter', 'memory leak',
+        'memory leaks', 'bundle size', 'file size', 'compress', 'caching', 'cache', 'draw calls', 'lods', 'culling'],
     },
     PARTY: {
       station: true,
@@ -459,12 +462,11 @@
       after: ['GUTS'],
       think: 3,
       no: 'One person only. Nothing online.',
-      also: ['multiplayer', 'online', 'co op', 'chat', 'accounts', '👥',
-        'coop', 'pvp', 'lobby', 'lobbies', 'matchmaking', 'leaderboard', 'leaderboards', 'account', 'user accounts', 'friends',
-        'friends list', 'profiles', 'sharing', 'sync', 'syncing', 'netcode', 'networking', 'server', 'servers', 'realtime', 'real time',
-        'websockets', 'websocket', 'peer to peer', 'crossplay', 'cross play', 'guilds', 'guild', 'clans', 'split screen',
-        'local multiplayer', 'voice chat', 'play with friends', 'play together', 'play online', 'connectivity',
-        'connect users', 'connect players', 'comments', '🌐', '🤝'],
+      also: ['multiplayer', 'online', 'co op', 'networking', 'netcode', '👥', 'coop', 'social', 'connectivity', 'connect users', 'connect players',
+        'play together', 'play online', 'play with friends', 'server', 'servers', 'realtime', 'real time', '🌐', '🤝'],
+      things: ['chat', 'account', 'accounts', 'user accounts', 'pvp', 'lobby', 'lobbies', 'matchmaking', 'leaderboard', 'leaderboards',
+        'high scores', 'friends', 'friends list', 'profiles', 'sharing', 'sync', 'syncing', 'websocket', 'websockets', 'peer to peer', 'crossplay',
+        'cross play', 'guild', 'guilds', 'clans', 'split screen', 'local multiplayer', 'voice chat', 'comments'],
     },
     BOUNCER: {
       station: true,
@@ -476,11 +478,10 @@
       after: ['PARTY', 'FACE', 'HATCH', 'CHICKEN', 'FLY'],
       think: 3,
       no: 'No security work this time.',
-      also: ['security', 'secure', 'login', 'auth', 'privacy', '🔒',
-        'passwords', 'password', 'permissions', 'encryption', 'encrypt', 'sign in', 'sign up', 'log in', 'authentication',
-        'authorization', 'rate limit', 'rate limits', 'rate limiting', 'input validation', 'validation', 'anti cheat', 'anticheat',
-        'cheaters', 'cheating', 'hackers', 'hacker proof', 'hack proof', 'firewall', 'lock it down', 'lockdown', 'lock',
-        'api keys', 'api key', 'secrets', 'moderation', '🔐', '🛡'],
+      also: ['security', 'secure', 'auth', 'privacy', 'lock it down', '🔒', 'lockdown', 'lock', 'hackers', 'hacker proof', 'hack proof', '🔐', '🛡'],
+      things: ['login', 'password', 'passwords', 'permissions', 'encryption', 'encrypt', 'sign in', 'sign up', 'log in', 'authentication',
+        'authorization', 'rate limit', 'rate limits', 'rate limiting', 'input validation', 'validation', 'anti cheat', 'anticheat', 'cheaters',
+        'cheating', 'firewall', 'api key', 'api keys', 'secrets', 'moderation'],
     },
 
     /* ---------- combos: one word for a whole order ---------- */
@@ -504,6 +505,21 @@
       also: ['make it pretty', 'make it look good', 'make it look better', 'make it beautiful', 'beautify', '💄',
         'make it gorgeous', 'prettier', 'look better', 'restyle', '👗'],
       nouns: ['glow up', 'makeover', 'facelift', 'face lift', 'reskin', 'remaster', 'visual upgrade', 'visual overhaul'],
+    },
+    REALISM: {
+      use: 'REALISM x',
+      is: 'SKIN GLOW NITRO',
+      does: 'make x look real: true materials, true light, air you can see',
+      parts: { // what SKIN and GLOW mean when it has to look real
+        SKIN: { x: 'procedural noise, normal maps, roughness maps, subsurface scattering', boss: 'nothing looks like plastic, no tiling, holds up close and far', think: 3 },
+        GLOW: { x: 'ambient occlusion, soft directional shadows, planar reflections, water caustics, fresnel rim light, volumetric fog', boss: 'turn any one off and it looks worse', think: 3 },
+      },
+      order: "Real means physically based materials, HDR light and filmic tone mapping under everything. Bring in the rest of that family when the scene needs it: global illumination, contact shadows, parallax, wet surfaces, depth of field, wind. Skip what the scene doesn't have, like caustics with no water, and say so.",
+      no: "It doesn't have to look real.",
+      also: ['make it realistic', 'make it look real', 'make it look realistic', 'make it real', '📸'],
+      nouns: ['realistic', 'more realistic', 'photorealistic', 'photorealism', 'photoreal', 'photo realistic', 'hyperrealistic', 'hyperrealism', 'hyper realistic',
+        'ultra realistic', 'super realistic', 'full realism', 'look real', 'looks real', 'look more real', 'look like real life', 'feel real',
+        'lifelike', 'true to life', 'next gen graphics', 'aaa graphics'],
     },
     CUTSCENE: {
       use: 'CUTSCENE',
@@ -557,6 +573,7 @@
 
   const isStation = (word) => Boolean(WORDS[word] && WORDS[word].station);
   const isCombo = (word) => Boolean(WORDS[word] && WORDS[word].is);
+  const hasParts = (word) => Boolean(WORDS[word] && WORDS[word].parts); // REALISM: a combo that can be about something
   const NAMES = Object.keys(WORDS).filter((word) => word !== 'NO'); // NO gets read on its own
 
   /* Words that never show up by accident, so they count anywhere. */
@@ -567,7 +584,7 @@
   const ONCE = new Set([...MOODS, 'PREP', 'TICKETS', 'LEFTOVERS', 'CRITIC', ...NAMES.filter(isCombo)]);
   const COUNTS = new Set(['ZERG', 'SWARM', 'HATCH', 'CHICKEN', 'FLY', 'LOOP', 'REITERATE', 'SPICE']);
   const SPAWNS = new Set(['HATCH', 'CHICKEN', 'FLY']);
-  const takesX = (word) => SPAWNS.has(word) || isStation(word) || word === 'NO';
+  const takesX = (word) => SPAWNS.has(word) || isStation(word) || hasParts(word) || word === 'NO';
 
   const set = (s) => new Set(s.split(' '));
   /* Real words that sit a letter or two away from ours. Never "fix" these. */
@@ -594,7 +611,7 @@
     'punish publish parish perish polls poles relish posh poise polio plush group growup grownup blowup popup ' +
     // and these sit one slip away from the slang
     'name friend hand read taking word question though sick sort beat control piece mistake sing horse sell star wrote ' +
-    'favor named saved stuck sake hole band corner rule shirt stage shame chest player brian permission brad punch touched ' +
+    'favor named saved stuck sake hole band corner rule shirt stage shame chest player brian permission brad punch touched quest ' +
     'drove dirt stock yard snake boom setting thin supper vice curse sons slide drawing uses hopes beats holds gain tapes ' +
     'profile comment dive description abby bitter wong bets hans fixing stare ties deals stores sins cannon petty cans seed ' +
     'backed sings fist cooler tubes gown chap worms serves brake trading shade skate grid ruled chunk teen clan ' +
@@ -618,10 +635,13 @@
   const FILLER = set('a an the and then so but or of to with for in on at it its is are be do does ' +
     'please pls plz just lol lmao bro bruh dude man yo hey hi ok okay um umm uh like basically kinda ' +
     'sorta literally really very i im ill we you your youre me my us our want wanna need gonna get got ' +
-    'let lets can could would should also now here there this that thing stuff make build create give ' +
+    'let lets can could would should also now here there this that thing stuff make build create give look looks ' +
     'times time em him into too so much bit way even ever claude chatgpt gpt codex gemini grok cursor copilot ai bot');
   const NOUNISH = set('a an the my your his her our their this that these some any with about of for in on where whose');
   const NOT = set('no not dont without skip never minus cut ditch nix');
+  const SMALL_TALK = new RegExp('^(?:\\s*(?:(?:oh|ok|okay|yo|yes|yeah|yep|nice|nice one|cool|sweet|dope|sick|awesome|amazing|great|perfect|love it|looks good|lol|haha|thanks|thank you|thx|'
+    + 'next|actually|btw|by the way|(?:one more|another|last|next) thing)\\s*[,.!]+|(?:oh|btw|actually|by the way)(?=\\s))(?=\\s|$))+', 'i');
+  const MORE = /^(any|more)$/; // no more dragons
   const CUTS = set('no without skip minus cut ditch nix'); // the ones that can leave a thing out: NO dragons
   const JOINERS = set('and then plus but so');
   const NUMBERS = { one: 1, two: 2, couple: 2, three: 3, few: 3, some: 3, four: 4, five: 5, several: 5,
@@ -634,6 +654,7 @@
   const PUSH = set('add adds adding need needs more some new extra another update tune boost enhance rework');
   const BOSS_THINGS = set('fight room battle arena intro theme level name names sprite');
   const TELLS = set('where that which who when while how about whose if because'); // what comes after describes the idea
+  const MANNERS = set('look looks feel feels sound sounds run runs play plays more way much super really a lot'); // make it LOOK MORE real
   const DO_IT = new Set(['continue', 'polish', 'optimize', 'optimise', 'animate', 'remaster', 'reskin', 'glow up', 'glowup', 'double check']); // polish pinball
   const DO_THE = set('resume review plan secure prototype audit inspect proofread critique roast prep'); // review my pinball game
 
@@ -660,6 +681,7 @@
     return d[a.length][b.length];
   }
 
+  const slangOf = (word) => ['also', 'nouns', 'things', 'not'].flatMap((list) => WORDS[word][list] || []);
   const singles = new Map(); // one-word entries and emoji
   const phrases = new Map(); // entries with a space in them, by first word
   for (const word of NAMES) {
@@ -670,13 +692,14 @@
         if (/\p{Extended_Pictographic}/u.test(a)) singles.set(bareEmoji(a), { word, kind: 'core' });
         else if (a.includes(' ')) {
           const parts = a.split(' ').map(thin);
-          phrases.set(parts[0], (phrases.get(parts[0]) || []).concat({ word, parts, shy: COMMON.has(a), ...more }).sort((p, q) => q.parts.length - p.parts.length));
+          phrases.set(parts[0], (phrases.get(parts[0]) || []).concat({ word, parts, shy: COMMON.has(a), ...more, name: more.thing ? a : undefined }).sort((p, q) => q.parts.length - p.parts.length));
         }
-        else singles.set(a, { word, kind: 'also', ...more });
+        else singles.set(a, { word, kind: 'also', ...more, name: more.thing ? a : undefined });
       }
     };
     claim(w.also, { soft: isStation(word) }); // soft: everyday words that never get pulled out of an idea
     claim(w.nouns, { soft: true });
+    claim(w.things, { soft: true, thing: true });
     claim(w.not, { off: true });
   }
   for (const [bad, word] of Object.entries(MANGLED)) singles.set(bad, { word, kind: 'typo' });
@@ -687,7 +710,7 @@
     f: 'dgrv', g: 'fhtb', h: 'gjyn', j: 'hkum', k: 'jlim', l: 'kop', z: 'asx', x: 'zsdc', c: 'xdfv', v: 'cfgb', b: 'vghn', n: 'bhjm', m: 'njk' };
   const fixes = new Map();
   const known = new Set(NAMES.map((word) => word.toLowerCase()));
-  for (const word of NAMES) for (const a of [...WORDS[word].also, ...(WORDS[word].nouns || []), ...(WORDS[word].not || [])]) a.split(' ').forEach((part) => known.add(part));
+  for (const word of NAMES) for (const a of slangOf(word)) a.split(' ').forEach((part) => known.add(part));
   for (const w of known) {
     if (!/^[a-z]{4,}$/.test(w) || w === 'chunks' || Object.hasOwn(WORDS, w.toUpperCase())) continue; // the words themselves have their own typo finder
     const slip = (s) => { if (!known.has(s) && !fixes.has(s) && !REAL.has(s) && !FILLER.has(s) && !NOT.has(s) && !Object.hasOwn(NUMBERS, s)) fixes.set(s, w); };
@@ -817,19 +840,20 @@
         const u = toks[i + k];
         return u && (u.type === 'word' || u.type === 'num') && u.thin === part;
       }));
-      if (ph) { t.hit = { word: ph.word, kind: ph.soft || ph.shy ? 'also' : 'phrase', soft: ph.soft, off: ph.off, len: ph.parts.length }; continue; }
+      if (ph) { t.hit = { word: ph.word, kind: ph.soft || ph.shy ? 'also' : 'phrase', soft: ph.soft, off: ph.off, name: ph.name, len: ph.parts.length }; continue; }
       if (t.n !== undefined) continue;
       const one = lookUp(t);
       if (one) t.hit = { ...one, len: 1 };
     }
     for (let i = 1; i < toks.length; i++) {
-      const owner = toks[i - 1].hit;
+      const owner = (toks[i - 1].n !== undefined && toks[i - 2] ? toks[i - 2] : toks[i - 1]).hit; // FLY 3 "boss levels"
       if (toks[i].type !== 'quote' || !((owner && (owner.word === 'BOSS' || takesX(owner.word))) || cuts(toks[i - 1]))) continue;
       const end = toks.findIndex((t, k) => k > i && t.type === 'quote');
       if (end < 0) break;
       for (let j = i + 1; j < end; j++) toks[j].inside = true;
       i = end;
     }
+    toks.forEach((t, i) => { if (t.hit && MORE.test(t.plain) && toks[i - 1] && CUTS.has(toks[i - 1].plain)) delete t.hit; }); // no more dragons
     // 86 is kitchen talk for "leave it out", unless it is just a number: ZERG 86, or a game called something 86
     toks.forEach((t, i) => {
       if (!/^(86|86d|86ed|eightysix)$/.test(t.plain || '') || t.inside) return;
@@ -877,7 +901,7 @@
         if (k === 'also' || !run) {
           const thing = strict && t.plain && !soft && /[^s]s$/.test(t.plain) && !/^(agents|parts|pieces|chunks|tests|evals|subagents|worktrees|subtasks|tickets|leftovers|guts)$/.test(t.plain);
           if ((thing && hits === 1) || (strict && before && before.n !== undefined && !COUNTS.has(word))) unknown++;
-          else { weak++; if (!soft && !isStation(word)) firm++; }
+          else { weak++; if (hasParts(word) || (!soft && !isStation(word))) firm++; }
         } else { strong++; loudAt.push(i); }
         i += t.hit.len - 1;
         if (isTest(t) && k !== 'core') { while (i + 1 < toks.length && !stops(toks, i + 1)) i++; } // the test itself is not "unknown"
@@ -891,7 +915,8 @@
     const thing = strict && Boolean(lead && lead.plain && NOUNISH.has(lead.plain)); // "a party", "make me a story"
     const nounish = thing && (strong ? unknown > 0 : !(makes && firm));
     const alone = words.length === 1 && words[0].hit && (words[0].hit.kind === 'core' || !isStation(words[0].hit.word));
-    const everyday = strict && !firm && !off && !alone; // "music" by itself could be the whole idea
+    const shouted = words.length > 1 && words.every((t) => t.caps || t.type === 'num'); // NO "ads" NITRO
+    const everyday = strict && !firm && !off && !alone && !shouted; // "music" by itself could be the whole idea
     const yes = !nounish && (strong ? (strong + weak) / (strong + weak + unknown) >= 0.5 : weak > 0 && unknown === 0 && !everyday);
     return { yes, strong, weak, unknown, loudAt };
   }
@@ -925,13 +950,13 @@
 
     /* What it is about: `HATCH level`, `HATCH 3 levels`, `DRIP boss sprite`, `NO dragons`. Returns where it stopped. */
     const thing = (i, item, shouted) => {
-      const station = isStation(item.word);
+      const station = isStation(item.word) || hasParts(item.word);
       if (SPAWNS.has(item.word) && item.n === undefined && toks[i + 1] && toks[i + 1].n !== undefined && !toks[i + 1].hit) { item.n = toks[i + 1].n; i++; }
       const got = quoted(toks, i + 1, ctx.src);
       if (got) { item.x = got.text; return got.end; }
       const isWord = (u) => u && ((u.type === 'word' && (station || u.n === undefined)) || (station && u.type === 'num'));
       let j = i + 1;
-      while (isWord(toks[j]) && FILLER.has(toks[j].plain) && !counts(toks[j])) j++;
+      while (isWord(toks[j]) && ((FILLER.has(toks[j].plain) && !counts(toks[j])) || (item.word === 'NO' && MORE.test(toks[j].plain) && isWord(toks[j + 1])))) j++;
       const from = j;
       if (item.word === 'NO' && toks[from] && isNot(toks[from])) return i; // NO NO
       // after a CAPS command, lowercase words are the thing: `CHICKEN boss` is a big boss
@@ -939,7 +964,7 @@
       const another = (u) => u.hit && (mixed && shouted && !u.caps
         ? /^(loud|typo|phrase)$/.test(u.hit.kind) && !isStation(u.hit.word)
         : station ? (u.hit.soft ? j === from : !bossy(u)) : item.word === 'NO' ? j > from : !u.hit.soft);
-      const off = (k) => turnsOff(toks, k) || toks[k].cut || (station && isNot(toks[k]) && toks[k + 1] && (toks[k + 1].hit || toks[k + 1].type === 'quote'));
+      const off = (k) => turnsOff(toks, k) || toks[k].cut || (item.word === 'NO' && k > from && isNot(toks[k])) || (isNot(toks[k]) && toks[k + 1] && (toks[k + 1].type === 'quote' || (station && toks[k + 1].hit)));
       while ((isWord(toks[j]) || (toks[j] && toks[j].text === '-')) && !off(j) && !another(toks[j])) j += toks[j].hit ? toks[j].hit.len : 1;
       if (j === from || !(ctx.hasJob || item.word === 'NO' || j < toks.length)) return i;
       item.x = ctx.src.slice(toks[from].s, toks[j - 1].e);
@@ -960,10 +985,11 @@
       }
 
       if (isNot(t)) {
-        const ahead = after(i, (u) => wordy(u) && !FILLER.has(u.plain) && !/^(any|more)$/.test(u.plain));
+        const ahead = after(i, (u) => wordy(u) && !FILLER.has(u.plain) && !MORE.test(u.plain) && !/^(add|adding|use|using|put|have|include|including|bother)$/.test(u.plain)); // dont add shadows
+        const named = Boolean(ahead && ahead.hit && ahead.hit.name);
         const things = ahead && ahead.hit && ahead.hit.kind === 'also' && !ahead.hit.soft && ahead.hit.len === 1 && /[^s]s$/.test(ahead.plain) && !singles.has(ahead.plain);
-        if (ahead && counts(ahead) && !(things && cuts(t)) && !(toks[i + 1] && toks[i + 1].type === 'quote')) { off = !off; i = spot.get(ahead) - 1; continue; }
-        if (cuts(t)) {
+        if (ahead && counts(ahead) && !named && !(things && cuts(t)) && !(toks[i + 1] && toks[i + 1].type === 'quote')) { off = !off; i = spot.get(ahead) - 1; continue; }
+        if (cuts(t) || named) {
           const item = { word: 'NO', kind: 'core' };
           const end = thing(i, item, t.caps);
           if (item.x) { item.said = ctx.src.slice(t.s, toks[end].e); items.push(item); last = null; i = end; continue; }
@@ -1017,7 +1043,8 @@
             i = j - 1;
           }
         }
-      } else if (takesX(word) && !item.off) i = thing(i, item, t.caps);
+      } else if (t.hit.name && !item.off) item.x = t.hit.name; // "add water caustics" is about the caustics
+      else if (takesX(word) && !item.off) i = thing(i, item, t.caps);
 
       if (item.word === 'CHICKEN' && item.mega) { item.word = 'FLY'; item.mega--; }
       items.push(item);
@@ -1091,6 +1118,10 @@
       return '';
     });
 
+    // "nice! one more thing, add music": the small talk in front is not part of the idea
+    const talk = src.match(SMALL_TALK);
+    if (talk && src.slice(talk[0].length).trim()) src = ' '.repeat(talk[0].length) + src.slice(talk[0].length);
+
     const toks = tokenize(src, made);
     toks.forEach((t, k) => { t.brk = k > 0 && /\n/.test(src.slice(toks[k - 1].e, t.s)); });
     const ctx = { src, made, mixed: false, hasJob: false };
@@ -1121,10 +1152,28 @@
           while (joins(toks[b + 1])) b++;
           while (joins(toks[a - 1])) a--;
         }
-        if (toks[a - 1] && isNot(toks[a - 1])) a--;
+        // NO dragons ZERG SWARM NO blood: a short NO next to the words goes with them, not with the idea
+        const NOTHING = 4; // NO and up to three words
+        const before = (from) => {
+          let k = from - 1;
+          if (toks[k] && toks[k].text === ',') k--;
+          const end = k;
+          if (toks[k] && toks[k].type === 'quote') { do k--; while (toks[k] && toks[k].inside); k--; } else while (toks[k] && end - k < NOTHING - 1 && toks[k].type === 'word' && !isNot(toks[k])) k--;
+          return k < end && toks[k] && toks[k].caps && cuts(toks[k]) ? before(k) : from;
+        };
+        const behind = (from) => {
+          let k = from + 1;
+          if (toks[k] && toks[k].text === ',') k++;
+          if (!toks[k] || !toks[k].caps || !cuts(toks[k])) return from;
+          const start = k++;
+          if (toks[k] && toks[k].type === 'quote') { do k++; while (toks[k] && toks[k].inside); k++; } else while (toks[k] && k - start < NOTHING && toks[k].type === 'word' && !isNot(toks[k])) k++;
+          return k > start + 1 && (!toks[k] || toks[k].text === ',' || isNot(toks[k])) ? behind(k - 1) : from;
+        };
+        a = toks[a - 1] && isNot(toks[a - 1]) ? a - 1 : before(a);
         b += toks[b].hit.len - 1;
         while (toks[b + 1] && toks[b + 1].type === 'num' && !(toks[b + 2] && toks[b + 2].type === 'word')) b++;
         if (toks[b + 1] && toks[b + 1].type === 'quote') { const q = quoted(toks, b + 1, src); if (q) b = q.end; }
+        b = behind(b);
         for (const t of toks.slice(a, b + 1)) if (t.hit && t.i + t.hit.len - 1 > b) t.hit = null; // half a phrase is not a phrase
         ctx.mixed = capHits.length > 1;
         const outside = toks.filter((t) => t.i < a || t.i > b);
@@ -1172,26 +1221,47 @@
       }
       return found && push ? { use, end } : null;
     };
-    const closes = (i) => !toks[i] || toks[i].type === 'mark' || toks[i].brk || JOINERS.has(toks[i].plain);
+    const past = (i) => { let j = i; while (toks[j] && !toks[j].hit && /^(please|pls|plz|now|too|thanks|thx|again|bro|dude|man)$/.test(toks[j].plain)) j++; return j; };
+    const closes = (i) => { const t = toks[past(i)]; return !t || t.type === 'mark' || t.brk || JOINERS.has(t.plain); };
+    // Drifter's Quest, Scarlet Swarm and "my story game" have our words in them, but they are names
+    const title = (t) => Boolean(t && /^\p{Lu}\p{Ll}/u.test(t.text));
+    const plainly = (t) => !t.hit || (!isCombo(t.hit.word) && !/^(REITERATE|MEGA)$/.test(t.hit.word) && title(t) && title(toks[t.i - 1]))
+      || Boolean(t.hit.soft && toks[t.i + 1] && /^(game|app|site|website|page)$/.test(toks[t.i + 1].plain));
 
-    const a = list(start, false);
+    const a = list(start, toks.slice(0, start).some((t) => t.plain === 'do')); // now do the music
     if (a) { // add music to pinball
       const t = toks[a.end]; const next = toks[a.end + 1];
       if (t && ABOUT.has(t.plain) && next && next.type === 'word') return { use: a.use, job: [], from: a.end + 1, onto: true };
-      if (closes(a.end)) return { use: a.use, job: [], from: a.end };
+      if (closes(a.end)) return { use: a.use, job: [], from: past(a.end) };
     }
     if (first.plain === 'give' && toks[start + 1] && !/^(me|us)$/.test(toks[start + 1].plain)) { // give pinball a glow up
       let j = start + 1;
-      while (toks[j] && wordy(toks[j]) && !toks[j].hit && !/^(a|an|some|new|extra)$/.test(toks[j].plain)) j++;
+      while (toks[j] && wordy(toks[j]) && plainly(toks[j]) && !/^(a|an|some|new|extra)$/.test(toks[j].plain)) j++;
       const b = j > start + 1 && list(j, true);
-      if (b && closes(b.end)) return { use: b.use, job: toks.slice(start + 1, j), from: b.end };
+      if (b && closes(b.end)) return { use: b.use, job: toks.slice(start + 1, j), from: past(b.end) };
     }
     const need = toks.findIndex((t) => /^(needs|need|wants|deserves)$/.test(t.plain || ''));
     if (need > start && !toks[need].hit) { // pinball needs better lighting
       let from = start; while (toks[from - 1] && NOUNISH.has(toks[from - 1].plain)) from--;
       const before = toks.slice(from, need);
-      const b = before.every((t) => wordy(t) && !t.hit && !/^(that|which|who)$/.test(t.plain)) && list(need + 1, true);
-      if (b && closes(b.end)) return { use: b.use, job: before, from: b.end };
+      const b = before.every((t) => wordy(t) && plainly(t) && !/^(that|which|who)$/.test(t.plain)) && list(need + 1, true);
+      if (b && closes(b.end)) return { use: b.use, job: before, from: past(b.end) };
+    }
+    const make = toks.findIndex((t, k) => k < start && t.plain === 'make');
+    if (make >= 0 && !/^(me|us|it)$/.test(toks[make + 1].plain || '')) { // make pinball more realistic
+      let j = make + 1; let how = false;
+      while (toks[j] && wordy(toks[j]) && plainly(toks[j]) && !MANNERS.has(toks[j].plain) && !TELLS.has(toks[j].plain)) j++;
+      const named = toks.slice(make + 1, j);
+      while (toks[j] && MANNERS.has(toks[j].plain) && !toks[j].hit) { how = true; j++; }
+      const better = toks[j] && toks[j].hit && toks[j].hit.word === 'REITERATE' ? { use: toks.slice(j, j + toks[j].hit.len), end: j + toks[j].hit.len } : null;
+      const b = named.some((t) => !FILLER.has(t.plain)) && (list(j, true) || better);
+      const onto = b && toks[b.end] && ABOUT.has(toks[b.end].plain);
+      if (b && (closes(b.end) || onto) && (how || b.use.some((t) => t.hit && /^(REITERATE|REALISM|GLOWUP)$/.test(t.hit.word)))) {
+        const rest = onto ? toks.slice(b.end) : [];
+        const stop = rest.findIndex((t) => t.type === 'mark' || t.brk);
+        const tail = stop < 0 ? rest : rest.slice(0, stop);
+        return { use: b.use, job: named.concat(tail), from: past(b.end + tail.length) };
+      }
     }
     const size = first.hit ? first.hit.len : 1; const next = toks[start + size];
     const verb = toks.slice(start, start + size).map((t) => t.plain).join(' ');
@@ -1272,7 +1342,7 @@
     const got = read(zone, ctx);
     const loose = got.rest.filter((t) => !keep.has(t));
     let job = glue([...keep, ...loose].sort((a, b) => a.i - b.i), ctx.src);
-    if (asked) job = job.replace(/[\s,]+(?:please|pls|plz|thanks|thx)$/i, '');
+    if (asked) job = job.replace(/(?:[\s,]+(?:please|pls|plz|thanks|thx|too|now))+$/i, '');
     return { got, job: /^(?:it|this|that)$/i.test(job) ? '' : job }; // "give it better lighting"
   }
 
@@ -1290,14 +1360,16 @@
       const same = items.find((o) => o.word === it.word && Boolean(o.off) === Boolean(it.off));
       if (it.word === 'NO') { if (!items.some((o) => o.word === 'NO' && o.x === it.x)) items.push({ ...it }); continue; }
       if (it.word === 'BOSS' && same) { same.test = [same.test, it.test].filter(Boolean).join(', ') || undefined; continue; }
+      const both = (a, b) => [...new Set([a, b].filter(Boolean).flatMap((x) => x.split(/,\s*/)))].join(', ') || undefined;
       if (same && (ONCE.has(it.word) || it.off || (it.word === 'LOOP' && it.n === undefined))) {
         same.mega = (same.mega || 0) + (it.mega || 0);
         if (same.n === undefined) same.n = it.n;
+        if (hasParts(it.word) && !it.off) same.x = both(same.x, it.x);
         continue;
       }
       if (isStation(it.word)) { // DRIP boss, DRIP player is two jobs. DRIP, art is one.
-        const twin = items.find((o) => o.word === it.word && !o.off && (!o.x || !it.x || o.x === it.x));
-        if (twin) { twin.x = twin.x || it.x; twin.mega = (twin.mega || 0) + (it.mega || 0); } else items.push({ ...it });
+        const twin = items.find((o) => o.word === it.word && !o.off && (!o.x || !it.x || o.x === it.x || it.kind === 'also'));
+        if (twin) { twin.x = both(twin.x, it.x); twin.mega = (twin.mega || 0) + (it.mega || 0); } else items.push({ ...it });
         continue;
       }
       if (prev && prev.word === it.word && !it.off) {
@@ -1349,9 +1421,10 @@
   }
 
   function write(it, alone) {
-    if (it.word === 'NO') return `NO ${/^\p{L}[\p{L}\p{N} '-]*$/u.test(it.x) && !tokenize(it.x, {}).some((t) => t.hit || isNot(t) || t.n !== undefined) ? it.x.toLowerCase() : `"${it.x}"`}`;
+    const easy = (x, ok) => !alone && /^\p{L}[\p{L}\p{N} '-]*$/u.test(x) && !tokenize(x, {}).some((t) => (t.hit && !ok(t.hit)) || isNot(t) || t.n !== undefined);
+    if (it.word === 'NO') return `NO ${easy(it.x, (hit) => hit.name) ? it.x.toLowerCase() : `"${it.x}"`}`;
     const arg = it.test ? ` "${it.test.replace(/"/g, "'")}"`
-      : it.x ? (!alone && /^\p{L}[\p{L}\p{N} '-]*$/u.test(it.x) && !tokenize(it.x, {}).some((t) => (t.hit && !t.hit.soft) || isNot(t) || t.n !== undefined) ? ' ' + it.x.toLowerCase() : ` "${it.x}"`) : '';
+      : it.x ? (easy(it.x, (hit) => hit.soft) ? ' ' + it.x.toLowerCase() : ` "${it.x}"`) : '';
     const n = it.n !== undefined && (it.n !== 1 || WORDS[it.word].n > 1) ? ' ' + it.n : '';
     return (it.off ? 'NO ' : '') + 'MEGA '.repeat(it.mega || 0) + it.word + n + arg;
   }
@@ -1390,21 +1463,35 @@
     NEEDS[word] = all;
   }
 
+  /* In REALISM GLOW, the GLOW says which half of REALISM, so it isn't a job of its own. */
+  const reals = (items) => items.filter((o) => hasParts(o.word) && !o.off);
+  const realer = (it, combos) => !it.off && combos.some((o) => WORDS[o.word].parts[it.word]);
+
   /* Combos unpacked, doubles dropped, and a BOUNCER on every PARTY. */
   function spread(items) {
     const off = new Set(items.filter((it) => it.off).map((it) => it.word));
     const typed = new Set(items.filter((it) => !it.off).map((it) => it.word));
-    const named = [...typed].some(isStation);
-    const out = [];
-    const add = (word, from) => {
-      if (off.has(word) || typed.has(word) || out.some((o) => o.word === word)) return;
-      out.push({ word, kind: 'combo', mega: from.mega, n: WORDS[word].n > 1 ? WORDS[word].n : undefined });
+    const named = new Set([...typed].filter(isStation));
+    const out = []; const combos = reals(items);
+    const cut = items.filter((it) => it.word === 'NO').map((it) => it.x.toLowerCase());
+    const left = (list) => list.split(', ').filter((thing) => !cut.some((c) => thing.includes(c) || c.includes(thing))).join(', ');
+    const add = (word, from, part) => {
+      const old = out.find((o) => o.word === word && o.kind === 'combo');
+      if (off.has(word) || (typed.has(word) && !part) || (old && (old.boss || !part))) return;
+      if (part && !left(part.x)) return;
+      const x = part ? (from.x ? `${from.x}: ` : '') + left(part.x) : undefined;
+      const item = { word, kind: 'combo', mega: from.mega, n: WORDS[word].n > 1 ? WORDS[word].n : undefined, x, boss: part && part.boss, think: part && part.think };
+      if (old) out[out.indexOf(old)] = item; else out.push(item);
     };
     for (const it of items) {
-      if (!isCombo(it.word) || it.off) { out.push(it); continue; }
-      for (const word of WORDS[it.word].is.split(' ')) {
-        if (it.word === 'POLISH' && named && isStation(word)) continue; // POLISH GLOW is only the lighting
-        add(word, it);
+      if (!isCombo(it.word) || it.off) { if (!realer(it, combos)) out.push(it); continue; }
+      const { is, parts } = WORDS[it.word];
+      const only = parts && is.split(' ').some((word) => parts[word] && named.has(word)); // REALISM GLOW is only the light
+      for (const word of is.split(' ')) {
+        if (it.word === 'POLISH' && named.size && isStation(word)) continue; // POLISH GLOW is only the lighting
+        if (only && !named.has(word)) continue;
+        const own = items.find((o) => o.word === word && !o.off);
+        add(word, own && own.x ? { ...it, x: own.x } : it, parts && parts[word]);
       }
     }
     const party = out.find((it) => it.word === 'PARTY' && !it.off);
@@ -1426,8 +1513,8 @@
       for (let k = 1; k <= copies; k++) {
         const what = isStation(it.word) ? it.x || w.does
           : (it.x ? (copies > 1 ? one(it.x) : it.x) : w.short) + (copies > 1 ? `, ${k} of ${copies}` : '');
-        const think = (w.think || (it.word === 'FLY' ? 3 : 2)) + (it.mega || 0) + r.megaAll - (lean && it.word !== 'BOUNCER' ? 1 : 0);
-        jobs.push({ word: it.word, what, boss: w.boss || '', effort: LEVELS[Math.min(4, Math.max(1, think))], place: jobs.length });
+        const think = (it.think || w.think || (it.word === 'FLY' ? 3 : 2)) + (it.mega || 0) + r.megaAll - (lean && it.word !== 'BOUNCER' ? 1 : 0);
+        jobs.push({ word: it.word, what, boss: it.boss || w.boss || '', own: Boolean(it.boss), effort: LEVELS[Math.min(4, Math.max(1, think))], place: jobs.length });
       }
     }
     // who waits for whom, leaving out what is already covered by another one it waits for
@@ -1438,11 +1525,11 @@
     const round = (job) => job.round || (job.round = 1 + Math.max(0, ...job.waits.map(round)));
     jobs.forEach(round);
     jobs.sort((a, b) => a.round - b.round || a.place - b.place).forEach((job, k) => { job.id = 'T' + (k + 1); });
-    return jobs.map((job) => ({ id: job.id, word: job.word, what: job.what, after: job.waits.map((o) => o.id).sort((a, b) => a.slice(1) - b.slice(1)), boss: job.boss, effort: job.effort, round: job.round }));
+    return jobs.map((job) => ({ id: job.id, word: job.word, what: job.what, after: job.waits.map((o) => o.id).sort((a, b) => a.slice(1) - b.slice(1)), boss: job.boss, own: job.own, effort: job.effort, round: job.round }));
   }
 
   /* `full` spells everything out for an AI that has never seen the rules. */
-  const ticketLine = (t, full) => `- [ ] ${t.id} ${t.word} ${full && SIZES[t.word] && t.what !== WORDS[t.word].short ? SIZES[t.word] + ' ' : ''}${t.what}${t.after.length ? ' <- ' + t.after.join(' ') : ''}${full && t.boss ? ' | boss: ' + t.boss : ''}`;
+  const ticketLine = (t, full) => `- [ ] ${t.id} ${t.word} ${full && SIZES[t.word] && t.what !== WORDS[t.word].short ? SIZES[t.word] + ' ' : ''}${t.what}${t.after.length ? ' <- ' + t.after.join(' ') : ''}${(full || t.own) && t.boss ? ' | boss: ' + t.boss : ''}`;
 
   /* Put a line's tickets on a list that may already have some, with fresh numbers. */
   function add(text, line, options) {
@@ -1462,7 +1549,7 @@
     if (it.word === 'NO') return w.order.replace('{x}', () => it.x);
     if (it.off) return w.no;
     const many = it.n > 1;
-    if (isStation(it.word)) return `${it.word}: ${it.x ? `${it.x} (${w.does})` : w.does}. Done when: ${w.boss}.${harder(it)}`;
+    if (isStation(it.word)) return `${it.word}: ${it.x ? `${it.x} (${w.does})` : w.does}. Done when: ${it.boss || w.boss}.${harder(it)}`;
     const go = r.items.some((o) => o.word === 'GOGOGO' && !o.off);
     let s = w.order.replace('{n}', () => it.n || AT_ONCE)
       .replace('{x}', () => `${SIZES[it.word]} ${it.x ? (many ? one(it.x) : it.x) : 'one of whatever came before this'}`)
@@ -1654,6 +1741,10 @@
     return lines.join('\n');
   }
 
+  /* What a combo stands for, spelled out: SKIN (procedural noise, ...) GLOW (...) NITRO */
+  const inside = (word) => WORDS[word].is.split(' ').map((w) => (hasParts(word) && WORDS[word].parts[w] ? `${w} (${WORDS[word].parts[w].x})` : w)).join(' ')
+    + (hasParts(word) ? ', plus the rest of that family when the scene needs it' : '');
+
   /* The one-page version for AIs. `npm run build` puts it in JALAPENOSCRIPT.md, the skill and the Modelfile. */
   function rules() {
     const each = (ok, row) => NAMES.filter(ok).map((word) => row(word, WORDS[word])).join('\n');
@@ -1679,7 +1770,7 @@ ${each(isStation, (word, w) => `- ${word}: ${w.does} | ${w.boss}`)}
 
 ## Combos
 
-${each(isCombo, (word, w) => `- ${word} = ${w.rule || w.is}`)}
+${each(isCombo, (word, w) => `- ${w.use} = ${w.rule || inside(word)}`)}
 
 ## Tickets
 
@@ -1721,13 +1812,13 @@ Usual order: ${rounds.map((r) => r.join(' ')).join(' / ')}
 `;
   }
 
-  /* The same language in about 400 tokens, for a file that gets read in every single chat. */
+  /* The same language in about 500 tokens, for a file that gets read in every single chat. */
   function pocket() {
     const each = (ok) => NAMES.filter(ok).map((word) => `${WORDS[word].use} ${WORDS[word].short}`.replace(' x ', ' ')).join('. ');
     return `JalapeñoScript: hype words are a program. Run them on the idea after the colon. Closest word wins, never say "invalid". Answer first: "Heard: ZERG 3, COOK. Making pinball."
 How: ${NAMES.filter((w) => !isStation(w) && !isCombo(w)).map((w) => `${WORDS[w].use} ${WORDS[w].short}`).join('. ')}. NO x or 86 x ${WORDS.NO.short}.
 What: ${each(isStation)}. PARTY always brings BOUNCER.
-Combos: ${NAMES.filter(isCombo).filter((w) => WORDS[w].is.split(' ').length < 9).map((w) => `${w} = ${WORDS[w].is}`).join('. ')}. FULLCOURSE = every station.
+Combos: ${NAMES.filter(isCombo).filter((w) => WORDS[w].is.split(' ').length < 9).map((w) => `${w} = ${inside(w)}`).join('. ')}. FULLCOURSE = every station.
 Two jobs or more: one line each in TICKETS.md, under what they share (names, sizes, colors): \`- [ ] T2 DRIP boss sprite @art/ <- T1\`. <- waits for, @ files it owns. Start whatever waits for nothing.
 Name the change before you edit, check it after, stop when the test passes. No test? Write one first. If it never passes, say so. Ask before deleting or spending.
 `;
@@ -1784,6 +1875,6 @@ More things it does:
   --goal "..."               one line for tools with a /goal command
   --json "..."               everything, for your own tools
   --rules                    the page your AI reads
-  --pocket                   the same thing in about 400 tokens`);
+  --pocket                   the same thing in about 500 tokens`);
   }
 }

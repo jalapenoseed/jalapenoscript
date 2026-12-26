@@ -16,13 +16,13 @@ That line plans the job as tickets, writes the story first, draws the portrait a
 npx skills add jalapenoseed/jalapenoscript -g
 ```
 
-**You chat with an AI.** Paste [POCKET.md](POCKET.md) into it. That's the whole language in about 430 tokens, small enough to live in your `AGENTS.md` or `CLAUDE.md`. Want every detail? Paste [JALAPENOSCRIPT.md](JALAPENOSCRIPT.md) instead.
+**You chat with an AI.** Paste [POCKET.md](POCKET.md) into it. That's the whole language in about 490 tokens, small enough to live in your `AGENTS.md` or `CLAUDE.md`. Want every detail? Paste [JALAPENOSCRIPT.md](JALAPENOSCRIPT.md) instead.
 
 Then yell.
 
 ## You can't get it wrong
 
-Forgot the words? Can't spell? Never saw this page in your life? Doesn't matter. There are over 1,000 ways to say these words, and close enough counts.
+Forgot the words? Can't spell? Never saw this page in your life? Doesn't matter. There are over 1,100 ways to say these words, and close enough counts.
 
 | You type | It hears |
 |---|---|
@@ -31,6 +31,7 @@ Forgot the words? Can't spell? Never saw this page in your life? Doesn't matter.
 | `make me a pinball game, make it huge, dont ask me stuff` | `FLY GOGOGO: make me a pinball game` |
 | `pinball needs better lighting and a story` | `REITERATE GLOW LORE: pinball` |
 | `polish the ttxtures and sounds in pinball` | `POLISH SKIN BANGER: pinball` |
+| `nice! now make pinball look real` | `REALISM: pinball` |
 | `86 the music, surprise me: pinball` | `NO BANGER SPICE 7: pinball` |
 | `take your time, ask me first: pinball` | `NO BLITZ NO GOGOGO: pinball` |
 | `👾🐝🥚🔁⚡🍳: pinball` | `ZERG 3 SWARM HATCH LOOP 3 BLITZ COOK: pinball` |
@@ -97,12 +98,29 @@ Every PARTY brings a BOUNCER. Connect people and the security ticket shows up by
 |---|---|---|
 | `POLISH` | finish what's already there: SKIN GLOW WIGGLE JUICE NITRO PARTY BOUNCER | shine it up, finishing touches, 💅 |
 | `GLOWUP` | make it look amazing: DRIP SKIN GLOW WIGGLE FACE | make it pretty, makeover, remaster, 💄 |
+| `REALISM x` | make x look real: true materials, true light, air you can see | make it realistic, photorealistic, lifelike, 📸 |
 | `CUTSCENE` | one story scene: LORE DRIP WIGGLE BANGER | cinematic, trailer, 🎬 |
 | `DRIVETHRU` | quick and cheap, just to try it: BLITZ SIMMER GOGOGO | prototype, whip it up, microwave it, 🍟 |
 | `SLOWCOOK` | do it right: PREP LOOP REITERATE CRITIC | low and slow, no shortcuts, 🍲 |
 | `FULLCOURSE` | all 12 stations, planned and checked: PREP SWARM, everything, CRITIC | the works, everything on it, 🍽 |
 
 `POLISH GLOW BANGER` polishes only the lighting and sound. Or make your own: `BOOM = BLITZ GOGOGO FLY`.
+
+### REALISM means something here
+
+Ask an AI for "realistic" and it guesses. `REALISM` asks for ten effects by name, surfaces first, then light:
+
+- **SKIN**: procedural noise, normal maps, roughness maps, subsurface scattering
+- **GLOW**: ambient occlusion, soft directional shadows, planar reflections, water caustics, fresnel rim light, volumetric fog
+- **NITRO**: then it gets the frame rate back
+
+![Two peppers on a rock in a pool, twice. On the left, smooth plastic shapes over flat blue paint. On the right, wet peppers, rough stone, clear water with light moving on the bottom, and mist.](realism.jpg)
+
+Same shapes, same sun. None of the ten on the left, all ten on the right. Open [realism.html](realism.html) in a browser to turn them off one at a time.
+
+[REALISM.md](REALISM.md) is the recipe your AI reads before it starts: how to do each one right, what it's called in Three.js, Godot and Unreal, and how to tell it worked. It covers the rest of the family too, like bounced light, contact shadows and wet surfaces.
+
+`REALISM water` is about the water. `REALISM GLOW` does only the light. `REALISM NO fog` leaves out the fog.
 
 ## Tickets
 
@@ -146,9 +164,10 @@ Using a tool with a `/goal` command? `node jalapeno.js --goal "LOOP 5 COOK: pinb
 | | Tokens |
 |---|---|
 | The skill, installed but not in use | about 120 |
-| The skill, in use | about 750 |
-| The pocket version | about 430 |
-| The full page | about 1,290 |
+| The skill, in use | about 860 |
+| The pocket version | about 490 |
+| The full page | about 1,350 |
+| The realism recipe, only when you say REALISM | about 1,560 |
 | Typing `polish pinball` | 4 |
 | The written orders that stands for | about 430 |
 
@@ -223,7 +242,7 @@ The translator speaks English slang and emoji. Your AI can handle other language
 
 ## Add your slang
 
-Every word has an `also` list at the top of [jalapeno.js](jalapeno.js). Add yours, run `npm run build` and `npm test`, then send a pull request.
+Every word has an `also` list at the top of [jalapeno.js](jalapeno.js), and stations have a `things` list for the exact stuff people name, like "title screen". Add yours, run `npm run build` and `npm test`, then send a pull request.
 
 ## One honest note
 

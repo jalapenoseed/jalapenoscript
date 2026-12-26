@@ -8,7 +8,9 @@ If the person you're working with types a line like `ZERG SWARM COOK: pepper pin
 
 - The words, what they mean, their tests and all their slang live in the `WORDS` table at the top of `jalapeno.js`. Change them there and nowhere else.
 - Slang people also use in normal sentences ("board", "level up", "at the same time") goes in `nouns` or `COMMON`, so it never gets pulled out of someone's idea.
+- Slang that names one exact thing ("title screen", "water caustics") goes in `things`. The ticket keeps it word for word.
 - Then run `npm run build`. It rewrites `JALAPENOSCRIPT.md`, `POCKET.md`, everything in `skills/`, `Modelfile` and `examples.jsonl`. Never edit those by hand.
+- `REALISM.md` and `realism.html` are written by hand and copied into the skill by the build. Check an engine name against its docs before you add it, they change every release.
 - The word tables in `README.md` are written by hand, so update them too. The tests catch it if you forget.
 - Run `npm test`. Everything passes before anything gets pushed.
 - No dependencies, and `jalapeno.js` stays one file.

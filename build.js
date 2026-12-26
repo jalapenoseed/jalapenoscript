@@ -10,7 +10,7 @@ const version = VERSION.replace(/\.0$/, '');
 
 // AI tools read this at the start of every chat to decide when to load the skill, so every word costs.
 const description = 'Reads hype words as build orders. Use when someone types ZERG, SWARM, HATCH, BOSS, LOOP, GOGOGO, COOK, '
-  + 'PREP, TICKETS, CRITIC, SIMMER, LORE, DRIP, JUICE, BOUNCER or POLISH in any spelling, slang or emoji, says things like '
+  + 'PREP, TICKETS, CRITIC, SIMMER, LORE, DRIP, JUICE, BOUNCER, POLISH or REALISM in any spelling, slang or emoji, says things like '
   + '"let him cook" or "go crazy", or wants a game or app planned, polished or split into tickets. Says how to split the work, '
   + 'what done means and how to spend fewer tokens.';
 
@@ -34,6 +34,8 @@ Got Node? The script knows every word, typo and slang. It writes the tickets in 
     node scripts/jalapeno.js --done T1 TICKETS.md
     node scripts/jalapeno.js --stuck T1 "why" TICKETS.md
     node scripts/jalapeno.js --next TICKETS.md
+
+REALISM? Read [references/realism.md](references/realism.md) first: how to do each effect, what it's called in Three.js, Godot and Unreal, and how to tell it worked.
 
 No Node, or not sure what a word means? Read [references/rules.md](references/rules.md). It's the whole language on one page.
 `;
@@ -140,7 +142,7 @@ function examples(want = 1000) {
       [`add ${x} to ${mine}`, `${a}: ${mine}`], [`add ${x} and ${y} to ${mine}`, `${a} ${b}: ${mine}`],
       [`${mine} needs better ${x}`, `REITERATE ${a}: ${mine}`], [`give ${mine} better ${x} and ${y}`, `REITERATE ${a} ${b}: ${mine}`],
       [`make the ${x} better in ${mine}`, `${a} REITERATE: ${mine}`], [`polish the ${x} in ${mine}`, `POLISH ${a}: ${mine}`],
-      [`polish ${mine}`, `POLISH: ${mine}`], [`add multiplayer to ${mine}`, `PARTY: ${mine}`], [`give ${mine} a glow up`, `GLOWUP: ${mine}`],
+      [`polish ${mine}`, `POLISH: ${mine}`], [`make ${mine} more realistic`, `REALISM: ${mine}`], [`add realism to ${mine}`, `REALISM: ${mine}`], [`add multiplayer to ${mine}`, `PARTY: ${mine}`], [`give ${mine} a glow up`, `GLOWUP: ${mine}`],
     ]);
   };
   const idea = () => { const it = pick(['', 'make me ', 'build ']) + pick(IDEAS); return [it, 'COOK: ' + it]; };
@@ -162,12 +164,15 @@ function examples(want = 1000) {
   return lines.join('\n') + '\n';
 }
 
+const read = (name) => fs.readFileSync(path.join(__dirname, name), 'utf8');
 const files = {
   'JALAPENOSCRIPT.md': rules(),
   'POCKET.md': pocket(),
   'skills/jalapenoscript/SKILL.md': skill,
   'skills/jalapenoscript/references/rules.md': rules(),
-  'skills/jalapenoscript/scripts/jalapeno.js': fs.readFileSync(path.join(__dirname, 'jalapeno.js'), 'utf8'),
+  'skills/jalapenoscript/references/realism.md': read('REALISM.md').replace('(realism.html)', '(../assets/realism.html)'),
+  'skills/jalapenoscript/assets/realism.html': read('realism.html'),
+  'skills/jalapenoscript/scripts/jalapeno.js': read('jalapeno.js'),
   Modelfile: modelfile,
   'examples.jsonl': examples(),
 };

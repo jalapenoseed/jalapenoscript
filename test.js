@@ -39,7 +39,7 @@ test('the tickets in the README are real', () => {
 test('no word is claimed twice', () => {
   const owner = {};
   for (const [word, w] of Object.entries(WORDS)) {
-    for (const a of [word.toLowerCase(), ...w.also, ...(w.nouns || []), ...(w.not || [])]) {
+    for (const a of [word.toLowerCase(), ...w.also, ...(w.nouns || []), ...(w.things || []), ...(w.not || [])]) {
       assert.ok(!owner[a], `"${a}" is in both ${owner[a]} and ${word}`);
       assert.ok(a === a.toLowerCase() && !/['’]/.test(a), `write "${a}" lowercase with no apostrophes`);
       owner[a] = word;
@@ -49,7 +49,7 @@ test('no word is claimed twice', () => {
 
 test('all the slang lands on the right word', () => {
   for (const [word, w] of Object.entries(WORDS)) {
-    for (const a of [...w.also, ...(w.nouns || [])]) {
+    for (const a of [...w.also, ...(w.nouns || []), ...(w.things || [])]) {
       const r = translate(`${a}: pinball`);
       const heard = [...r.items.filter((i) => !i.off).map((i) => i.word), ...(r.megaAll ? ['MEGA'] : [])];
       assert.ok(heard.includes(word), `"${a}" should be ${word}, heard ${r.line}`);
@@ -105,13 +105,22 @@ test('a plain idea stays an idea', () => {
 test('plain asks work too', () => {
   const asks = {
     'add music and better lighting to pepper pinball': 'BANGER REITERATE GLOW: pepper pinball',
-    'my game needs a story, some music and a menu': 'LORE BANGER FACE: my game',
+    'my game needs a story, some music and a menu': 'LORE BANGER FACE menu: my game',
+    'add a leaderboard and login to pinball': 'PARTY leaderboard BOUNCER login: pinball',
     'better ttxtures, msterial, lighting and animation for my racer': 'REITERATE SKIN GLOW WIGGLE: my racer',
     'give my racer a glow up, dont ask me': 'GLOWUP GOGOGO: my racer',
     'make the lighting better in my racer': 'GLOW REITERATE: my racer',
     'polish my racer': 'POLISH: my racer',
     'polish the lighting in my racer': 'POLISH GLOW: my racer',
     'secure my login page': 'BOUNCER: my login page',
+    'make my racer better': 'REITERATE: my racer',
+    'make my racer look more realistic': 'REALISM: my racer',
+    'dont add shadows, chef: my racer': 'NO shadows COOK: my racer',
+    'nice! one more thing, now make my racer look real pls': 'REALISM: my racer',
+    "make Drifter's Quest look more realistic": "REALISM: Drifter's Quest",
+    'Scarlet Swarm needs better lighting now': 'REITERATE GLOW: Scarlet Swarm',
+    'NO dragons ZERG SWARM COOK a pinball game': 'NO dragons ZERG 3 SWARM COOK: a pinball game',
+    'SWARM COOK NO dragons, a pinball game': 'SWARM COOK NO dragons: a pinball game',
     'whats left': 'TICKETS',
     'keep going': 'LEFTOVERS',
   };
@@ -175,6 +184,26 @@ test('tickets come out in an order that works', () => {
   assert.equal(translate('SIMMER BOUNCER DRIP: pinball').tickets.find((t) => t.word === 'DRIP').effort, 'low');
 });
 
+test('REALISM means the ten effects, surfaces first and then light', () => {
+  const skin = ['procedural noise', 'normal maps', 'roughness maps', 'subsurface scattering'];
+  const glow = ['ambient occlusion', 'soft directional shadows', 'planar reflections', 'water caustics', 'fresnel rim light', 'volumetric fog'];
+  const jobs = (text) => translate(text).tickets.map((t) => `${t.word} ${t.what}`);
+  const all = [`SKIN ${skin.join(', ')}`, `GLOW ${glow.join(', ')}`, 'NITRO speed, no lag'];
+  for (const text of ['REALISM: pinball', 'make pinball realistic', 'pinball needs realism', 'add realism to pinball', 'photorealistic: pinball', 'realisim: pinball']) assert.deepEqual(jobs(text), all, text);
+  assert.deepEqual(jobs('REALISM GLOW: pinball'), [all[1]], 'naming a half means only that half');
+  assert.deepEqual(jobs('REALISM water: pinball')[0], `SKIN water: ${skin.join(', ')}`);
+  assert.deepEqual(jobs('REALISM NO fog 86 caustics: pinball')[1], `GLOW ${glow.filter((x) => !/fog|caustics/.test(x)).join(', ')}`);
+  assert.equal(line('make me a realistic fishing game'), 'COOK: make me a realistic fishing game', 'a new game is still an idea');
+  // naming the effects yourself works too, and every one of them stays on the ticket
+  const said = 'Add procedural noise, normal mapping,  roughness map, ambient occlusion, soft directional shadows, subsurface scattering, planar reflection, water caustics, fresnel rim light, some volumetric fog/mist to pinball';
+  assert.deepEqual(jobs(said), ['SKIN procedural noise, normal mapping, roughness map, subsurface scattering',
+    'GLOW ambient occlusion, soft directional shadows, planar reflection, water caustics, fresnel rim light, volumetric fog, mist']);
+  // the recipe and the scene cover all ten
+  const page = file('REALISM.md'); const scene = file('realism.html');
+  for (const x of [...skin, ...glow]) assert.ok(page.toLowerCase().includes(x.replace('fresnel rim light', 'fresnel rim')), `REALISM.md has nothing on ${x}`);
+  [...skin, ...glow].forEach((x, k) => assert.ok(scene.includes(`${k + 1}. ${x.split(' ')[0]}`), `realism.html has no part marked ${k + 1}. ${x}`));
+});
+
 test('the /goal line can be checked and always ends', () => {
   const g = translate('SWARM LORE DRIP LOOP 5 BOSS "a stranger beats level 1" COOK: pinball').goal;
   assert.match(g, /^\/goal SWARM LORE DRIP/); assert.match(g, /every line in TICKETS\.md is \[x\]/); assert.match(g, /"a stranger beats level 1" is shown passing/);
@@ -231,7 +260,7 @@ test('AI tools can load the skill, and it stays small', () => {
   assert.ok(skill.includes(pocket()) && skill.includes('references/rules.md') && skill.includes('scripts/jalapeno.js'));
   assert.ok(!rules().includes('"""'), 'three quotes in a row would end the Modelfile early');
   // about 4 characters to a token. These get read over and over, so think twice before raising a limit
-  assert.ok(description.length < 520 && pocket().length < 1700 && skill.length < 3400 && rules().length < 4600,
+  assert.ok(description.length < 540 && pocket().length < 1750 && skill.length < 3700 && rules().length < 4900,
     `description ${description.length}, pocket ${pocket().length}, skill ${skill.length}, rules ${rules().length}`);
 });
 
@@ -244,7 +273,7 @@ test('all 1,000 training examples are right', () => {
 
 test('nothing breaks it, and saying it twice says the same thing', () => {
   const bits = Object.entries(WORDS).flatMap(([w, o]) => [w, w.toLowerCase(), ...o.also, ...(o.nouns || []), ...(o.not || []), 'NO ' + w])
-    .concat(['5', 'x3', 'a few', 'level', '"60fps"', '"', '“', 'skibidi', ',', 'and', 'then', 'until it works', '.', '\n', ':', '=', '->', '🐔', '86', 'to', 'needs', 'give', 'add', '\u0000', 'constructor', '__proto__', 'pepper pinball']);
+    .concat(Object.values(WORDS).flatMap((o) => o.things || []), ['5', 'x3', 'a few', 'level', '"60fps"', '"', '“', 'skibidi', ',', 'and', 'then', 'until it works', '.', '\n', ':', '=', '->', '🐔', '86', 'to', 'needs', 'give', 'add', '\u0000', 'constructor', '__proto__', 'pepper pinball']);
   const roll = dice(11);
   for (let k = 0; k < 5000; k++) {
     const text = Array.from({ length: 1 + roll(10) }, () => bits[roll(bits.length)]).join(' ');

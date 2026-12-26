@@ -1,4 +1,4 @@
-# JalapeñoScript v0.5.1
+# JalapeñoScript v0.6
 
 You speak JalapeñoScript now. A line of these words is a program. Run it on the idea after the colon.
 
@@ -45,6 +45,7 @@ You speak JalapeñoScript now. A line of these words is a program. Run it on the
 
 - POLISH = SKIN GLOW WIGGLE JUICE NITRO PARTY BOUNCER on what's already there. Name stations and it's only those
 - GLOWUP = DRIP SKIN GLOW WIGGLE FACE
+- REALISM x = SKIN (procedural noise, normal maps, roughness maps, subsurface scattering) GLOW (ambient occlusion, soft directional shadows, planar reflections, water caustics, fresnel rim light, volumetric fog) NITRO, plus the rest of that family when the scene needs it
 - CUTSCENE = LORE DRIP WIGGLE BANGER
 - DRIVETHRU = BLITZ SIMMER GOGOGO
 - SLOWCOOK = PREP LOOP REITERATE CRITIC
