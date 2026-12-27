@@ -219,7 +219,7 @@
       const meaning = it.off ? w.no
         : it.word === 'NO' ? 'leave it out'
           : w.does.replace(/\bn\b(?= parts)/, it.n).replace(/\(max n\)/, `(max ${it.n})`).replace('up to n', `up to ${it.n || 4}`)
-            .replace(/ x( you can)?$/, it.x ? ` ${it.x}$1` : ' one of what came before it').replace(/^make x look real/, `make ${it.x || 'it'} look real`);
+            .replace(/ x( you can)?$/, it.x ? ` ${it.x}$1` : ' one of what came before it').replace(/^(make|REALISM until) x /, `$1 ${it.x || 'it'} `);
       return row(it.word, meaning.charAt(0).toUpperCase() + meaning.slice(1), {
         qty: it.off ? 'no' : it.n || '', said: it.kind === 'default' ? '' : it.said,
         thing: it.test ? `“${it.test}”` : it.x || '', mega: it.mega, off: it.off,
