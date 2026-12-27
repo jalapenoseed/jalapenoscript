@@ -180,7 +180,7 @@ Using a tool with a `/goal` command? `node jalapeno.js --goal "LOOP 5 COOK: pinb
 | The skill, in use | about 950 |
 | The pocket version | about 580 |
 | The full page | about 1,440 |
-| The realism recipe with your engine's names, only when you say REALISM | about 2,300 |
+| The realism recipe with your engine's names, only when you say REALISM | about 2,400 |
 | Typing `polish pinball` | 4 |
 | The written orders that stands for | about 490 |
 
