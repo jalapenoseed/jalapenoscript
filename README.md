@@ -121,7 +121,13 @@ Ask an AI for "realistic" and it guesses. `REALISM` asks for these by name, in t
 
 ![Two peppers on a rock in a pool, twice. On the left, smooth plastic shapes over flat blue paint. On the right, wet peppers, rough stone, clear water with light moving on the bottom, and mist.](realism.jpg)
 
-Same shapes, same sun. No effects on the left, ten of them on the right. Open [realism.html](realism.html) in a browser to turn them off one at a time.
+Same shapes, same sun. No effects on the left, ten of them on the right.
+
+![A car in a barn, twice. On the left, a few plain gray boxes. On the right, a green jalapeño-shaped hot rod with sparkling metal-flake paint and chrome, bouncing in a puddle on wet cobblestones, with sunbeams, dust, leaves lit from behind and a checkered flag.](lowrider.jpg)
+
+Same car, same barn. Plain blocks on the left. On the right, the show-offs: flake paint, displacement, glowing leaves, live reflections, god rays, dust, cloth, splashes and motion blur.
+
+Both are one shader each, made from code alone, nothing downloaded. Open [realism.html](realism.html) and [lowrider.html](lowrider.html) in a browser to turn the effects off one at a time.
 
 `HYPERREALISM` is the same list, pushed until it passes for a photo. `POLISH` and `GLOWUP` borrow the show-offs, from god rays to splashes, in the game's own style. A pixel game gets pixel splashes.
 

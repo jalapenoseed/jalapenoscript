@@ -226,6 +226,8 @@ test('REALISM means these effects, in the order you would build them', () => {
   const page = file('REALISM.md').toLowerCase(); const scene = file('realism.html');
   for (const x of ['plain blocks', ...skin, ...glow, ...wiggle]) assert.ok(page.includes(x), `REALISM.md has nothing on ${x}`);
   ['procedural', 'normal', 'roughness', 'subsurface', 'ambient', 'soft', 'planar', 'water', 'fresnel', 'volumetric'].forEach((x, k) => assert.ok(scene.includes(`${k + 1}. ${x}`), `realism.html has no part marked ${k + 1}. ${x}`));
+  const car = file('lowrider.html').toLowerCase();
+  for (const x of ['plain blocks', 'displacement', 'leaf translucency', 'metallic flake paint', 'soft shadows', 'dynamic reflections', 'volumetric dust', 'god rays', ...wiggle]) assert.ok(car.includes(`---------- ${x}`), `lowrider.html has no part called ${x}`);
   for (const engine of ['three', 'godot', 'unreal']) assert.ok(file(`skills/jalapenoscript/references/realism-${engine}.md`).split('\n').filter((l) => /^- .+: .+/.test(l)).length > 20, engine);
 });
 

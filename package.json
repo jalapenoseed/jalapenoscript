@@ -1,6 +1,6 @@
 {
   "name": "jalapenoscript",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "The JavaScript of vibecoding. Yell hype words, get tickets your AI can build from, and you can't spell them wrong.",
   "main": "jalapeno.js",
   "files": [
@@ -10,6 +10,7 @@
     "POCKET.md",
     "REALISM.md",
     "realism.html",
+    "lowrider.html",
     "skills",
     "Modelfile",
     "llms.txt",

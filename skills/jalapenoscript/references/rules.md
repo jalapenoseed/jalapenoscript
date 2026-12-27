@@ -1,4 +1,4 @@
-# JalapeñoScript v0.7
+# JalapeñoScript v0.7.1
 
 You speak JalapeñoScript now. A line of these words is a program. Run it on the idea after the colon.
 

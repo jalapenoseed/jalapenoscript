@@ -4,7 +4,7 @@ What `REALISM` and `HYPERREALISM` mean in JalapeñoScript, and how to get there.
 
 Every effect below copies one thing the real world does. Leave one out and people feel it, even when they can't name it. Use the ones your scene has a reason for.
 
-Working code for the starred ones is in [realism.html](realism.html), free to copy. It's long, so search it for the one you need, like `5. ambient occlusion`, instead of reading it all. Open it in a browser to switch each one on and off.
+Working code, free to copy: the ones marked * are in [realism.html](realism.html), the ones marked + in [lowrider.html](lowrider.html). Both files are long, so search them for the one you need, like `ambient occlusion` or `god rays`, instead of reading it all. Open them in a browser to switch each one on and off.
 
 ## Work in this order
 
@@ -23,10 +23,10 @@ Working code for the starred ones is in [realism.html](realism.html), free to co
 | Procedural noise * | every rock is the same rock | Stack 4 to 6 octaves, each twice as fine and half as strong. Sample in world space so it never tiles. Drive color, height and roughness from the same noise, so they agree. |
 | Normal maps * | flat up close | Build them from the same height. Fade them with distance or they sparkle. |
 | Roughness maps * | everything is one plastic | Never one number. Wet, worn and touched spots are smoother. Wet is also darker, and puddles lie flat. |
-| Displacement | a rocky wall with a ruler-straight edge | Move the real surface, so outlines and shadows change too. A normal map only fakes it. Spend it up close and fade to a normal map far away. |
+| Displacement + | a rocky wall with a ruler-straight edge | Move the real surface, so outlines and shadows change too. A normal map only fakes it. Spend it up close and fade to a normal map far away. |
 | Subsurface scattering * | skin, wax and fruit look painted | Let light out where the object is thin and lit from behind. Tint it like the inside, not the outside. |
-| Leaf translucency | trees turn black against the sun | A leaf lit from behind glows brighter and yellower than its front, with darker veins. Shadows of other leaves still show through it. |
-| Metallic flake paint | car paint looks like colored plastic | Three layers: a metal base in the paint's color, tiny flakes each tilted its own way, and a smooth clear coat on top. The flakes twinkle as you move, the coat stays mirror sharp. Fade the flakes into roughness far away. |
+| Leaf translucency + | trees turn black against the sun | A leaf lit from behind glows brighter and yellower than its front, with darker veins. Shadows of other leaves still show through it. |
+| Metallic flake paint + | car paint looks like colored plastic | Three layers: a metal base in the paint's color, tiny flakes each tilted its own way, and a smooth clear coat on top. The flakes twinkle as you move, the coat stays mirror sharp. Fade the flakes into roughness far away. |
 
 ## GLOW
 
@@ -34,27 +34,27 @@ Working code for the starred ones is in [realism.html](realism.html), free to co
 |---|---|---|
 | Ambient occlusion * | things float | It darkens sky light only, never direct sun. Keep it tight and dark at contacts, gone in the open. |
 | Soft directional shadows * | cutouts | Sharp where things touch, softer with distance. The sun is about half a degree wide. |
-| Dynamic reflections | chrome shows a world that stopped | Shiny things reflect what is happening now. Use the cheapest that fits: a probe for curved things, screen space for floors, ray tracing if you can afford it. A reflection can be half the size and update every other frame. |
+| Dynamic reflections + | chrome shows a world that stopped | Shiny things reflect what is happening now. Use the cheapest that fits: a probe for curved things, screen space for floors, ray tracing if you can afford it. A reflection can be half the size and update every other frame. |
 | Planar reflections * | water is blue paint | Draw the scene again from a mirrored camera, clip everything under the water, bend it with the ripples. Mix by Fresnel: little looking straight down, almost all of it at a low angle. |
 | Water caustics * | the pool floor looks dry | Move a web of bright lines over whatever is underwater, slid along the sun's direction by depth. Multiply sunlight with it, so shadows stay dark. |
 | Fresnel rim light * | shapes sink into the background | Brighten edges by (1 - N·V)³ or higher, only where there really is light behind. Subtle. |
 | Volumetric fog * | the air is empty | Walk through drifting noise, thicker near the ground and water. Scatter more light toward the sun. |
-| Volumetric dust | sunbeams pass through nothing | Tiny specks that light up only where the sun reaches, drifting slowly, blurry up close. Dozens in view, not thousands. |
-| God rays | light has no direction | They need three things: something that blocks the sun (leaves, slats, a window), something in the air to light up, and a camera that looks toward the sun. Cut them from the shadow map, keep the edges soft. |
+| Volumetric dust + | sunbeams pass through nothing | Tiny specks that light up only where the sun reaches, drifting slowly, blurry up close. Dozens in view, not thousands. |
+| God rays + | light has no direction | They need three things: something that blocks the sun (leaves, slats, a window), something in the air to light up, and a camera that looks toward the sun. Cut them from the shadow map, keep the edges soft. |
 
 ## WIGGLE
 
 | Effect | Without it | Get it right |
 |---|---|---|
-| Cloth simulation | flags and coats are cardboard | Points held together by springs, pulled by gravity and by wind that comes in gusts. Heavy cloth moves slow with big folds, silk moves fast with small ones. Simulate a coarse mesh, draw a fine one. Far away, a wave in the vertex shader is enough. |
-| Splash particles | things hit water and it doesn't notice | Drops fly up and out, fall with gravity, stretch along their path, and leave a spreading ring where they land. Size it by weight and speed. Sparks, dirt and leaves work the same way. |
-| Motion blur | fast things stutter | Blur along the direction of travel, for about half the time between frames. Things that move across the screen, never the menu or the aim. Give players an off switch, it makes some people sick. |
+| Cloth simulation + | flags and coats are cardboard | Points held together by springs, pulled by gravity and by wind that comes in gusts. Heavy cloth moves slow with big folds, silk moves fast with small ones. Simulate a coarse mesh, draw a fine one. Far away, a wave in the vertex shader is enough. |
+| Splash particles + | things hit water and it doesn't notice | Drops fly up and out, fall with gravity, stretch along their path, and leave a spreading ring where they land. Size it by weight and speed. Sparks, dirt and leaves work the same way. |
+| Motion blur + | fast things stutter | Blur along the direction of travel, for about half the time between frames. Things that move across the screen, never the menu or the aim. Give players an off switch, it makes some people sick. |
 
 ## What it's called in your engine
 
 | Effect | Three.js (r188) | Godot 4 | Unreal 5 |
 |---|---|---|---|
-| Plain blocks | a gray `scene.overrideMaterial` | `CSGBox3D` to build, `DEBUG_DRAW_LIGHTING` to look | Cube Grid tool to build, Lighting Only view to look |
+| Plain blocks | a gray `scene.overrideMaterial` | `CSGBox3D` to build, `DEBUG_DRAW_LIGHTING` to look | CubeGrid tool to build, Lighting Only view to look |
 | Base | `AgXToneMapping`, sky through `PMREMGenerator` | `tonemap_mode` AgX or ACES, sky as ambient light | on by default |
 | Photoscans | glTF with KTX2 textures | glTF import, makes LODs for you | Megascans on Fab, Nanite on |
 | Procedural noise | `mx_fractal_noise_float` in TSL, or the `SimplexNoise` addon | `NoiseTexture2D` with `FastNoiseLite` | `Noise` material node |
@@ -81,7 +81,7 @@ Easy to trip on:
 
 - **Three.js**: `ao()`, `ssr()`, `godrays()` and `motionBlur()` need WebGPURenderer, which falls back to WebGL 2 by itself. `sss()` from `SSSNode.js` is screen-space *shadows*, not subsurface scattering. `PCFSoftShadowMap` was removed. `VolumeNodeMaterial` ignores directional light, so it can't do sunlit mist.
 - **Godot**: volumetric fog, screen-space reflections and `light_angular_distance` on the sun need the Forward+ renderer. SSAO also works in Compatibility from 4.6 on. A material can't use height mapping and triplanar at the same time. Particles only hit `GPUParticlesCollision3D` nodes, not physics bodies. Soft bodies want Jolt, the default for new projects since 4.6.
-- **Unreal**: Lumen is on by default, and planar reflections don't draw while it is. They also need "Support global clip plane for Planar Reflections" and a restart, which adds about 12% to base pass triangle cost all the time. No Displacement input? Put `r.Nanite.AllowTessellation=1` and `r.Nanite.Tessellation=1` in DefaultEngine.ini.
+- **Unreal**: Lumen is on by default, and planar reflections don't draw while it is. They also need "Support global clip plane for Planar Reflections" and a restart, which adds about 12% to base pass triangle cost all the time. Volumetric Fog is off at Low and Medium shadow quality, so god rays need a fallback there. No Displacement input? Put `r.Nanite.AllowTessellation=1` and `r.Nanite.Tessellation=1` in DefaultEngine.ini.
 - **Photoscans**: check the license. Poly Haven and ambientCG are CC0, so they're fine anywhere, even in a public repo. Megascans are free on Fab for any engine since November 2026, but keep the raw files out of public repos. No scan of the thing you need? Take 50 or more overlapping photos of it on a cloudy day and make your own.
 
 ## The rest of the family

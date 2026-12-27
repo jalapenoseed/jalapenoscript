@@ -2,7 +2,7 @@
 
 What each effect is called here. How to do them right is in [realism.md](realism.md).
 
-- Plain blocks: Cube Grid tool to build, Lighting Only view to look
+- Plain blocks: CubeGrid tool to build, Lighting Only view to look
 - Base: on by default
 - Photoscans: Megascans on Fab, Nanite on
 - Procedural noise: `Noise` material node
@@ -25,4 +25,4 @@ What each effect is called here. How to do them right is in [realism.md](realism
 - Splashes: Niagara with collision events
 - Motion blur: Motion Blur in a Post Process Volume
 
-Easy to trip on: Lumen is on by default, and planar reflections don't draw while it is. They also need "Support global clip plane for Planar Reflections" and a restart, which adds about 12% to base pass triangle cost all the time. No Displacement input? Put `r.Nanite.AllowTessellation=1` and `r.Nanite.Tessellation=1` in DefaultEngine.ini.
+Easy to trip on: Lumen is on by default, and planar reflections don't draw while it is. They also need "Support global clip plane for Planar Reflections" and a restart, which adds about 12% to base pass triangle cost all the time. Volumetric Fog is off at Low and Medium shadow quality, so god rays need a fallback there. No Displacement input? Put `r.Nanite.AllowTessellation=1` and `r.Nanite.Tessellation=1` in DefaultEngine.ini.

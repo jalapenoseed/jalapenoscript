@@ -21,5 +21,6 @@ To speak it, read the pocket version and follow it. It's six lines and works wit
 - [README](README.md): the version for people
 - [Translator](jalapeno.js): turns any line into tickets and written orders, and keeps the list. One file, no dependencies, no AI needed
 - [Realism scene](realism.html): ten of the effects in one WebGL shader, each in its own function, free to copy
+- [Lowrider scene](lowrider.html): ten more, from flake paint and god rays to cloth, splashes and motion blur
 - [Modelfile](Modelfile): the rules baked into a local Ollama model
 - [Examples](examples.jsonl): 1,000 messy lines with the right answers, in chat format, free to train on

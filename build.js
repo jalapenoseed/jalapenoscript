@@ -176,7 +176,7 @@ function recipe() {
   const engine = (name, column) => `# REALISM in ${rows[0][column]}\n\nWhat each effect is called here. How to do them right is in [realism.md](realism.md).\n\n`
     + `${rows.slice(1).map((r) => `- ${r[0]}: ${r[column]}`).join('\n')}\n\nEasy to trip on: ${tip(name)}\n`;
   return {
-    'realism.md': `${how.replace(/\(realism\.html\)/g, '(../assets/realism.html)')}## What it's called in your engine\n\nOpen only yours: [Three.js](realism-three.md), [Godot](realism-godot.md) or [Unreal](realism-unreal.md).\n\n`
+    'realism.md': `${how.replace(/\((realism|lowrider)\.html\)/g, '(../assets/$1.html)')}## What it's called in your engine\n\nOpen only yours: [Three.js](realism-three.md), [Godot](realism-godot.md) or [Unreal](realism-unreal.md).\n\n`
       + `Photoscans: ${tip('Photoscans')}\n\n## The rest of the family\n\n${rest}`,
     'realism-three.md': engine('Three.js', 1),
     'realism-godot.md': engine('Godot', 2),
@@ -191,6 +191,7 @@ const files = {
   'skills/jalapenoscript/references/rules.md': rules(),
   ...Object.fromEntries(Object.entries(recipe()).map(([name, text]) => ['skills/jalapenoscript/references/' + name, text])),
   'skills/jalapenoscript/assets/realism.html': read('realism.html'),
+  'skills/jalapenoscript/assets/lowrider.html': read('lowrider.html'),
   'skills/jalapenoscript/scripts/jalapeno.js': read('jalapeno.js'),
   Modelfile: modelfile,
   'examples.jsonl': examples(),

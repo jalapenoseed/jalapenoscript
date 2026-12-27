@@ -1,5 +1,5 @@
 /*!
- * JalapeñoScript v0.7.0
+ * JalapeñoScript v0.7.1
  * The JavaScript of vibecoding. MIT License, (c) 2026 Jalapeño Seed Productions
  *
  * One file, no dependencies. Works in Node and in a plain <script> tag.
@@ -20,7 +20,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const VERSION = '0.7.0';
+  const VERSION = '0.7.1';
   const MAX = 10; // nobody needs ZERG 9999
   const AT_ONCE = 4; // agents at a time when nobody says how many
 
@@ -47,16 +47,9 @@
    *
    *  Combos come last. `is` lists the words they stand for. They can also have:
    *  parts   what those words mean inside this one, like SKIN and GLOW in REALISM
-   *  extras  what a game gets on top
+   *  extras  what a game gets on top, or the combo to borrow that from
    *  more    the combo this one takes further
    * ------------------------------------------------------------------ */
-  /* What makes a game pop. POLISH and GLOWUP add these, REALISM has them all and more. */
-  const POP = {
-    SKIN: 'displacement, leaf translucency, metallic flake paint',
-    GLOW: 'soft shadows, dynamic reflections, volumetric dust, god rays',
-    WIGGLE: 'cloth simulation, splash particles, motion blur',
-  };
-
   const WORDS = {
     /* ---------- moves: how to work ---------- */
     ZERG: {
@@ -506,7 +499,11 @@
       is: 'SKIN GLOW WIGGLE JUICE NITRO PARTY BOUNCER',
       does: "finish what's already there: SKIN GLOW WIGGLE JUICE NITRO PARTY BOUNCER",
       rule: "SKIN GLOW WIGGLE JUICE NITRO PARTY BOUNCER on what's already there. Name stations and it's only those",
-      extras: POP,
+      extras: {
+        SKIN: 'displacement, leaf translucency, metallic flake paint',
+        GLOW: 'soft shadows, dynamic reflections, volumetric dust, god rays',
+        WIGGLE: 'cloth simulation, splash particles, motion blur',
+      },
       order: "Polish what's already there, in its own style: a pixel game gets pixel splashes and pixel light beams. No new features. Skip whatever doesn't fit and say so.",
       no: 'No polish yet.',
       also: ['polish it', 'shine it up', 'finishing touches', 'make it pop', 'make it really pop', 'buff it', '💅',
@@ -518,7 +515,7 @@
       use: 'GLOWUP',
       is: 'DRIP SKIN GLOW WIGGLE FACE',
       does: 'make it look amazing: DRIP SKIN GLOW WIGGLE FACE',
-      extras: POP,
+      extras: 'POLISH',
       no: 'Leave the looks alone.',
       also: ['make it pretty', 'make it look good', 'make it look better', 'make it beautiful', 'beautify', '💄',
         'make it gorgeous', 'prettier', 'look better', 'restyle', '👗'],
@@ -610,6 +607,7 @@
   const isStation = (word) => Boolean(WORDS[word] && WORDS[word].station);
   const isCombo = (word) => Boolean(WORDS[word] && WORDS[word].is);
   const about = (word) => isCombo(word) && / x$/.test(WORDS[word].use); // REALISM water: a combo that can be about something
+  const extrasOf = (word) => (WORDS[WORDS[word].extras] || WORDS[word]).extras || {};
   const partsOf = (word) => WORDS[word].parts || (WORDS[word].more && WORDS[WORDS[word].more].parts);
   const NAMES = Object.keys(WORDS).filter((word) => word !== 'NO'); // NO gets read on its own
 
@@ -1530,7 +1528,7 @@
     const left = (list) => list.split(', ').filter((thing) => !cut.some((c) => thing.includes(c) || c.includes(thing))).join(', ');
     // what a station means inside this combo: 2 is REALISM's own version of it, 1 is the usual plus some extras
     const meaning = (o, word) => {
-      const w = WORDS[o.word]; const part = (partsOf(o.word) || {})[word]; const extra = (w.extras || {})[word];
+      const w = WORDS[o.word]; const part = (partsOf(o.word) || {})[word]; const extra = extrasOf(o.word)[word];
       if (part) {
         const x = left(part.x); const hard = part.think || WORDS[word].think;
         return { rank: 2, gone: !x, x: (o.x ? `${o.x}: ` : '') + x + (part.how ? ` (${part.how})` : ''), boss: w.boss && part.think ? w.boss : part.boss, think: hard + (w.more && !part.how ? 1 : 0) };

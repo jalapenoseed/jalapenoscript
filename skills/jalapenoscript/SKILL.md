@@ -4,7 +4,7 @@ description: Reads hype words as build orders. Use when someone types ZERG, SWAR
 license: MIT
 metadata:
   author: Jalapeño Seed Productions
-  version: "0.7"
+  version: "0.7.1"
 ---
 
 JalapeñoScript: hype words are a program. Run them on the idea after the colon. Closest word wins, never say "invalid". Answer first: "Heard: ZERG 3, COOK. Making pinball."

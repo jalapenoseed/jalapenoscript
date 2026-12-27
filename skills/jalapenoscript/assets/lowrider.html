@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>POP</title>
+<meta name="description" content="A jalapeño lowrider and ten effects that make a scene pop, with a switch for each one. Part of JalapeñoScript.">
+<meta name="theme-color" content="#0c1511">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bowlby-one@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5/700.css">
+<style>
+  :root { --ink: #f3f6ec; --night: #0c1511; --on: #ffd75e; --type: 'Courier Prime', 'Courier New', monospace; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: var(--night); color: var(--ink); font: 400 17px/1.4 var(--type); overflow: hidden; -webkit-text-size-adjust: 100%; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+  header { position: fixed; top: 0; left: 0; right: 0; padding: calc(18px + env(safe-area-inset-top)) 20px 40px; pointer-events: none;
+    background: linear-gradient(rgba(12, 21, 17, .62), rgba(12, 21, 17, 0)); }
+  h1 { font: 400 30px/1 'Bowlby One', Impact, sans-serif; margin: 0 0 6px; }
+  header p { margin: 0; max-width: 34em; }
+  .panel { position: fixed; left: 0; right: 0; bottom: 0; padding: 44px 0 calc(16px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(12, 21, 17, 0), rgba(12, 21, 17, .74) 52px); }
+  #about { margin: 0 20px 12px; min-height: 2.8em; max-width: 44em; }
+  #about b { color: var(--on); }
+  .switches { display: flex; gap: 8px; overflow-x: auto; list-style: none; margin: 0; padding: 4px 20px; scrollbar-width: none; }
+  .switches::-webkit-scrollbar { display: none; }
+  .switches li { flex: none; }
+  button { font: 700 16px/1.2 var(--type); min-height: 46px; padding: 8px 14px; border: 2px solid var(--ink); border-radius: 4px; background: rgba(12, 21, 17, .55); color: var(--ink); cursor: pointer; -webkit-user-select: none; user-select: none; }
+  button[aria-pressed="true"] { background: var(--on); border-color: var(--on); color: #22200c; }
+  button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  #none { display: block; width: calc(100% - 40px); margin: 12px 20px 0; touch-action: none; }
+  #none.held { background: var(--ink); color: var(--night); }
+  @media (min-width: 900px) { .switches { flex-wrap: wrap; } #none { width: auto; } }
+  #sorry { position: fixed; inset: 0; display: grid; place-items: center; padding: 40px; text-align: center; background: var(--night); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="A metal-flake jalapeño lowrider bouncing in a dusty barn, with sunbeams coming through the planks"></canvas>
+<header>
+  <h1>POP</h1>
+  <p>Turn one off and see what you lose. Drag to look around.</p>
+</header>
+<div class="panel">
+  <p id="about" aria-live="polite"></p>
+  <ul class="switches" id="switches"></ul>
+  <button id="none" type="button">Hold to see it in plain blocks</button>
+</div>
+<p id="sorry" hidden>This one needs WebGL 2, and your browser doesn't have it turned on.</p>
+
+<script id="scene" type="x-shader/x-fragment">#version 300 es
+// POP: a jalapeño lowrider and ten effects in one shader. MIT License, (c) 2026 Jalapeño Seed Productions.
+// Every effect is its own function, so take the ones you need. The math is the same in Three.js, Godot and Unreal.
+precision highp float;
+precision highp sampler3D;
+uniform vec2 uSize;
+uniform float uTime;
+uniform vec2 uLook;      // yaw, pitch
+uniform float uLift;     // moves the picture up, out from under the buttons
+uniform float uPlain;    // 1 is plain blocks
+uniform float uFrame;    // counts up, so the grain is different every time
+uniform float uOn[10];
+uniform sampler3D uNoise;
+uniform sampler2D uStones; // height, tint, dirt
+uniform sampler2D uCloth;  // the flag seen from the front
+out vec4 color;
+
+#define FLAKES   uOn[0]
+#define DISPLACE uOn[1]
+#define LEAF     uOn[2]
+#define SOFT     uOn[3]
+#define MIRROR   uOn[4]
+#define RAYS     uOn[5]
+#define DUST     uOn[6]
+#define CLOTH    uOn[7]
+#define SPLASH   uOn[8]
+#define BLUR     uOn[9]
+
+const vec3 SUN_DIR = normalize(vec3(-.35, .55, -.76));  // outside, behind the back wall, so the light comes toward you
+const vec3 SUN = vec3(1., .74, .46) * 13.;
+const vec3 ROOM = vec3(.13, .17, .24);                  // what leaks in from the open door behind you
+const float WALL = -3.2, WATER = -.022, PI = 3.14159265;
+const vec2 TURN = vec2(.8776, .4794);                   // which way the car is parked
+const vec3 CAR = vec3(.25, 0., -.15);
+const vec2 AXLE = vec2(.98, .38);                       // the back axle, which the nose swings around
+const vec3 FLAG = vec3(1.12, 1.80, -1.25);
+const vec2 FLAG_SIZE = vec2(1.45, 1.05), FLAG_VIEW = vec2(1.84, 1.38);
+
+float now;     // the moment this pixel sees. See motion blur
+vec2 TILT;     // cos and sin of how far the nose is up
+float PIXEL;   // how wide a pixel is, one step away
+float landed;  // seconds since the front wheels came down
+
+/* ---------- noise ---------- */
+
+vec3 hash3(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
+float noise(vec3 p) { // smooth random values, 0 to 1
+  vec3 i = floor(p), f = fract(p);
+  f = f * f * (3. - 2. * f);
+  return textureLod(uNoise, (i + f + .5) / 32., 0.).r;
+}
+
+/* ---------- the shapes ---------- */
+
+float ellipsoid(vec3 p, vec3 r) { float a = length(p / r), b = length(p / (r * r)); return a * (a - 1.) / max(b, 1e-4); }
+float box(vec3 p, vec3 b) { vec3 q = abs(p) - b; return length(max(q, 0.)) + min(max(q.x, max(q.y, q.z)), 0.); }
+float rod(vec3 p, vec3 a, vec3 b, float r) { vec3 q = p - a, d = b - a; return length(q - d * clamp(dot(q, d) / dot(d, d), 0., 1.)) - r; }
+float blend(float a, float b, float k) { float h = max(k - abs(a - b), 0.) / k; return min(a, b) - h * h * k * .25; }
+
+float hop(float t) { // hydraulics: how far the nose is up, in radians
+  float u = mod(t, 3.6);
+  float big = u < .62 ? 4. * (u / .62) * (1. - u / .62) : 0.;
+  float small = u > .62 && u < 1. ? 4. * ((u - .62) / .38) * (1. - (u - .62) / .38) : 0.;
+  return .17 * big + .05 * small;
+}
+vec3 toCar(vec3 p) { // x runs along the car with the nose at -1.4, y is up
+  p -= CAR; p = vec3(p.x * TURN.x - p.z * TURN.y, p.y, p.x * TURN.y + p.z * TURN.x);
+  vec2 q = p.xy - AXLE;
+  return vec3(vec2(q.x * TILT.x - q.y * TILT.y, q.x * TILT.y + q.y * TILT.x) + AXLE, p.z);
+}
+vec2 wheelSpot(float side) { return CAR.xz + vec2(-.95 * TURN.x + side * .54 * TURN.y, .95 * TURN.y + side * .54 * TURN.x); }
+
+float dip(vec2 p) { vec2 q = (p - vec2(-.80, .95)) * vec2(.58, .78); return .085 * smoothstep(1.10, .30, length(q) + .30 * (noise(vec3(p * 1.4, 1.)) - .5)); }
+
+/* ---------- displacement: the stones really stick up, so they have outlines and cast shadows ---------- */
+
+float ground(vec2 p) { return DISPLACE * (.10 * textureLod(uStones, p * .36, 0.).r - .062) - dip(p); }
+
+/* ---------- cloth simulation: the springs are solved in the script below. This finds the flag they moved ---------- */
+
+float flag(vec3 q, out vec2 uv) {
+  vec4 f = textureLod(uCloth, q.xy / FLAG_VIEW + .5, 0.); // how far forward, which spot of the flag, how far to its edge
+  vec2 flat_ = q.xy / FLAG_SIZE + .5, past = (abs(flat_ - .5) - .5) * FLAG_SIZE;
+  float edge = CLOTH > .5 ? f.w : max(past.x, past.y);
+  uv = mix(flat_, f.yz, CLOTH);
+  return max(abs(q.z - f.x * CLOTH) - .007, edge);
+}
+
+// distance to the nearest thing, and which one it is: 1 paint, 2 chrome, 3 wheels, 4 leather, 5 lamps, 6 ground, 7 flag
+vec2 world(vec3 p) {
+  vec2 d = vec2(p.y > .10 ? p.y - .045 : (p.y - ground(p.xz)) * .75, 6.);
+  vec3 q = toCar(p);
+  float near = box(q - vec3(.17, .66, 0), vec3(1.70, .68, .72));
+  if (near > .25) { if (near < d.x) d = vec2(near, 1.); } else {
+    vec3 m = vec3(q.xy, abs(q.z));
+    // the body is a pepper lying down
+    float t = clamp((q.x + 1.42) / 2.55, 0., 1.), x = clamp(q.x, -1.42, 1.13);
+    float r = .40 * mix(.36, 1., smoothstep(-.10, .80, t)) * (1. - .12 * smoothstep(.82, 1., t));
+    vec2 c = vec2(q.y - (.68 - .17 * (1. - t) * (1. - t)), q.z);
+    float body = length(vec3(q.x - x, c * vec2(1.10, .94))) - r - .010 * cos(3. * atan(c.y, c.x) + .9) * smoothstep(.1, .5, t);
+    float hole = ellipsoid(q - vec3(.42, 1.09, 0), vec3(.48, .33, .26));
+    float seat = blend(rod(m, vec3(.80, .98, 0), vec3(.80, .98, .15), .085), ellipsoid(q - vec3(.62, .80, 0), vec3(.34, .12, .22)), .08);
+    if (body < d.x) d = vec2(max(body, -hole), -hole > body - .004 ? 4. : 1.);
+    if (seat < d.x) d = vec2(seat, 4.);
+    // chrome: windshield frame, roll bar, pipes, stem, lamps
+    float hoop = max(length(vec2(length(m.yz - vec2(.98, 0)) - .27, q.x - .95)) - .026, .86 - q.y);
+    hoop = min(hoop, max(length(vec2(length(m.yz - vec2(.97, 0)) - .235, q.x + .02 - .25 * (q.y - 1.))) - .016, .96 - q.y));
+    float pipe = min(rod(m, vec3(-.50, .43, .43), vec3(.50, .35, .47), .040), rod(m, vec3(-.36, .52, .42), vec3(.54, .435, .47), .034));
+    vec3 s = q - vec3(1.42, .70, 0); s.y -= 1.1 * s.x * s.x * step(0., s.x);
+    float a = atan(s.z, s.y), lobe = .235 + .028 * cos(a * 5.);
+    float stem = blend(ellipsoid(q - vec3(1.42, .70, 0), vec3(.075, lobe, lobe)), rod(s, vec3(0), vec3(.36, 0, 0), .040 + .016 * smoothstep(.2, .36, s.x)), .07);
+    float chrome = min(min(hoop, pipe), stem);
+    if (chrome < d.x) d = vec2(chrome, 2.);
+    float lamp = length(m - vec3(-1.03, .80, .185)) - .105;
+    if (lamp < d.x) d = vec2(lamp, 5.);
+    // wheels: a fat tire with the middle scooped out
+    bool back = q.x > 0.; float R = back ? .38 : .33, w = back ? .15 : .115;
+    vec3 k = vec3(q.x - (back ? .98 : -.95), q.y - R, m.z - (back ? .56 : .54));
+    float far = length(k.xy); vec2 e = vec2(far - R, abs(k.z) - w) + .05;
+    float tire = length(max(e, 0.)) + min(max(e.x, e.y), 0.) - .05;
+    tire = max(tire, -max(far - R * .60, w * .35 - k.z));
+    tire = min(tire, length(k - vec3(0, 0, w * .35)) - .055);
+    if (tire < d.x) d = vec2(tire, 3.);
+  }
+  vec3 f = p - FLAG; float cloth = box(f, vec3(.86, .68, .42)); vec2 uv;
+  if (cloth < .12) cloth = flag(f, uv) * .55;
+  if (cloth < d.x) d = vec2(cloth, 7.);
+  return vec2(d.x * .84, d.y);
+}
+vec2 march(vec3 from, vec3 dir, float far, int steps) { // walk until something is hit. x is how far, y is what
+  float t = .004; vec2 h = vec2(0);
+  for (int i = 0; i < steps; i++) {
+    h = world(from + dir * t);
+    if (h.x < .0008 + .0008 * t) return vec2(t, h.y);
+    t += h.x;
+    if (t > far) break;
+  }
+  return vec2(t > far ? -1. : t, h.y);
+}
+vec3 slope(vec3 p, float e) { // which way the surface faces
+  vec2 k = vec2(1, -1);
+  return normalize(k.xyy * world(p + k.xyy * e).x + k.yyx * world(p + k.yyx * e).x + k.yxy * world(p + k.yxy * e).x + k.xxx * world(p + k.xxx * e).x);
+}
+
+/* ---------- the barn wall: planks with gaps, a row of windows, a hole up high ---------- */
+
+float slit(float x, float a, float b, float soft) { return smoothstep(a - soft, a + soft, x) * smoothstep(b + soft, b - soft, x); }
+float openings(vec2 q, float soft) {
+  float i = floor(q.x / .46), x = (abs(fract(q.x / .46) - .5)) * .46, wide = .005 + .016 * fract(sin(floor(q.x / .46 + .5) * 12.9898) * 43758.5453);
+  float gap = smoothstep(.23 - wide - soft, .23 - wide + soft, x) * smoothstep(3.8, 3.5, q.y) * .8;
+  float frame = slit(q.y, 2.72, 2.77, soft), windows = 0.;
+  windows = max(windows, slit(q.x, -2.86, -1.88, soft) * (1. - slit(q.x, -2.39, -2.35, soft))); // on the nose and the puddle
+  windows = max(windows, slit(q.x, -1.34, -.74, soft) * (1. - slit(q.x, -1.06, -1.02, soft)));    // on the back of the car
+  windows = max(windows, slit(q.x, -.22, 1.00, soft) * (1. - slit(q.x, .37, .41, soft)));        // through the flag
+  windows *= slit(q.y, 1.96, 3.56, soft) * (1. - .92 * frame);
+  return max(max(gap, windows), slit(q.x, -3.10, -1.98, soft) * slit(q.y, 4.3, 5.6, soft));     // on the leaves
+}
+vec3 wall(vec2 q) { // seen from inside
+  float open = openings(q, .008), i = floor(q.x / .46 + .5);
+  float grain = .6 * noise(vec3(q.x * 5. + i * 7., q.y * .7, i)) + .4 * noise(vec3(q.x * 34., q.y * 2.4, i * 3.));
+  vec3 wood = mix(vec3(.020, .013, .009), vec3(.105, .068, .043), grain) * (.75 + .5 * fract(sin(i * 7.13) * 91.7));
+  wood += vec3(1., .55, .25) * .10 * openings(q, .20);
+  float trees = smoothstep(.30, .62, noise(vec3(q * vec2(1.7, 2.1), 3.)) * .7 + noise(vec3(q * 4.3, 9.)) * .3 + (q.y - 2.9) * .22);
+  vec3 outside = mix(vec3(.62, .60, .16), vec3(1., .87, .64) * 3.4, trees);
+  return mix(wood, outside, open);
+}
+
+/* ---------- god rays, part 1: how much sun gets to this spot through the holes in the wall ---------- */
+
+float beam(vec3 p) {
+  float s = (p.z - WALL) / -SUN_DIR.z;
+  if (s < 0.) return 1.;
+  return openings((p + SUN_DIR * s).xy, mix(.003, .008 + .013 * s, SOFT)); // the edges get softer the further the light has come
+}
+
+/* ---------- soft shadows: sharp where things touch, blurry further away ---------- */
+
+float shadow(vec3 p, int steps) {
+  float lit = 1., t = .02;
+  for (int i = 0; i < steps; i++) {
+    float h = world(p + SUN_DIR * t).x;
+    if (h < .0008) return 0.;
+    lit = min(lit, mix(400., 20., SOFT) * h / t);
+    t += clamp(h, .015, .30);
+    if (t > 3.2) break;
+  }
+  return smoothstep(0., 1., lit);
+}
+float occlusion(vec3 p, vec3 n) {
+  float sum = 0., weight = 1.;
+  for (int i = 1; i < 6; i++) { float r = .045 * float(i * i) * .55; sum += weight * max(r - world(p + n * r).x / .84, 0.) / r; weight *= .72; }
+  return clamp(1. - .62 * sum, 0., 1.);
+}
+
+/* ---------- light on a physically based surface ---------- */
+
+vec3 specular(vec3 n, vec3 v, vec3 l, float rough, vec3 f0) {
+  vec3 h = normalize(v + l);
+  float nl = max(dot(n, l), 0.), nv = max(dot(n, v), .03), nh = max(dot(n, h), 0.), a = rough * rough, k = a * .5;
+  float d = nh * nh * (a * a - 1.) + 1.;
+  vec3 f = f0 + (1. - f0) * pow(1. - max(dot(v, h), 0.), 5.);
+  return f * (a * a / (PI * d * d)) * nl * .25 / ((nl * (1. - k) + k) * (nv * (1. - k) + k));
+}
+vec3 room(vec3 p, vec3 d) { // what a shiny thing sees when nothing is in the way: the wall, the floor, and the open door behind you
+  if (d.z < 0.) { vec2 q = p.xy + d.xy * (WALL - p.z) / d.z; if (q.y > 0. && q.y < 5.5) return wall(q); }
+  if (d.y < -.02) { vec2 q = p.xz - d.xz * p.y / d.y; return mix(vec3(.05, .042, .036), vec3(.055, .06, .07), smoothstep(-3., 3., q.y)) + vec3(.30, .20, .11) * beam(vec3(q.x, 0., q.y)); }
+  vec2 a = d.xy / max(d.z, .001);
+  float door = d.z > 0. ? slit(a.x, -1.9, 1.3, .06) * slit(a.y, -.10, .85, .05) : 0.;
+  float slats = d.y > .2 ? slit(abs(fract(d.x / d.y * 1.3 + .2) - .5), -.1, .05, .02) * smoothstep(.2, .5, d.y) : 0.;
+  return vec3(.026, .021, .018) + vec3(.80, .95, 1.15) * 2.3 * door + vec3(.9, .8, .62) * .55 * slats;
+}
+
+/* ---------- metallic flake paint: a metal base, thousands of tilted flakes, a clear coat on top ---------- */
+
+vec3 flakes(vec3 q, vec3 n, vec3 v, float t) { // q is on the car, so the flakes ride along with it
+  vec3 sum = vec3(0); vec3 h = normalize(v + SUN_DIR), toDoor = normalize(v + normalize(vec3(-.1, .30, 1.)));
+  for (int i = 0; i < 2; i++) {
+    float size = i == 0 ? 62. : 118.;
+    vec3 cell = hash3(floor(q * size) + float(i) * 19.), tilted = normalize(n + (cell * 2. - 1.) * .36);
+    float fade = smoothstep(.75, .30, t * PIXEL * size); // too small to see? stop drawing them or they sparkle like static
+    vec3 tint = mix(vec3(.45, 1., .20), vec3(1., .90, .35), cell.x);
+    sum += tint * fade * (pow(max(dot(tilted, h), 0.), 220.) * 30. * vec3(1., .80, .55) + pow(max(dot(tilted, toDoor), 0.), 90.) * 5.);
+  }
+  return sum;
+}
+
+struct Look { vec3 base; float rough, metal, coat; };
+
+vec3 lit(vec3 p, vec3 n, vec3 v, float what, float t, bool close, out Look s, out float ao) {
+  s = Look(vec3(.5), .6, 0., 0.); vec3 glow = vec3(0), q = toCar(p);
+  float sun = beam(p + n * .01); ao = close ? occlusion(p, n) : .7;
+  if (sun > .004) sun *= shadow(p + n * .014, close ? 30 : 12);
+  float nv = max(dot(n, v), 0.);
+  if (what < 1.5) { // paint
+    vec3 candy = mix(vec3(.006, .075, .010), vec3(.10, .62, .05), pow(nv, 2.));
+    s = Look(mix(vec3(.05, .30, .045), candy, FLAKES), mix(.42, .36, FLAKES), FLAKES, mix(.6, 1., FLAKES));
+    float line_ = abs(q.z) - (.105 + .055 * smoothstep(-1.4, .2, q.x)), stripe = smoothstep(.013, .008, abs(line_)) * step(.62, q.y);
+    s.base = mix(s.base, vec3(.80, .74, .58), stripe); s.metal *= 1. - stripe;
+    if (FLAKES > .01) glow += FLAKES * (1. - stripe) * flakes(q, n, v, t) * vec3(.6, 1., .5) * (sun * .9 + .22 * ao);
+  } else if (what < 2.5) s = Look(vec3(.93, .92, .90), .10, 1., 0.);
+  else if (what < 3.5) { // rubber, whitewall, chrome wires
+    bool back = q.x > 0.; float R = back ? .38 : .33; vec2 k = q.xy - vec2(back ? .98 : -.95, R); float r = length(k) / R;
+    if (r > .605) { s = Look(vec3(.018), .62, 0., 0.); if (abs(r - .755) < .075 && abs(n.z * TURN.x + n.x * TURN.y) > .4) s = Look(vec3(.88, .85, .78), .5, 0., .3); }
+    else {
+      float a = atan(k.y, k.x) * 24. / (2. * PI), wire = max(smoothstep(.32, .22, abs(fract(a + r * .9) - .5)), smoothstep(.32, .22, abs(fract(a - r * .9) - .5)));
+      if (r < .17 || r > .55) wire = 1.;
+      s = Look(mix(vec3(.012), vec3(.93, .92, .90), wire), .12, wire, 0.);
+    }
+  } else if (what < 4.5) s = Look(vec3(.30, .022, .016), .42, 0., .25);
+  else if (what < 5.5) { // lamps: chrome with glass in front
+    s = Look(vec3(.93, .92, .90), .10, 1., 0.);
+    if (dot(n, vec3(-TURN.x, 0., TURN.y)) > .60) { s = Look(vec3(.9), .06, 0., 1.); glow += vec3(1., .80, .48) * 1.7; }
+  }
+  else if (what < 6.5) { // stone
+    vec3 k = textureLod(uStones, p.xz * .36, log2(max(t * .55, 1.))).rgb;
+    float wet = smoothstep(.045, .0, p.y - WATER) , dirt = smoothstep(.55, .25, k.r);
+    vec3 base = mix(vec3(.155, .130, .112), vec3(.34, .30, .255), k.g) * (.70 + .6 * k.b);
+    base = mix(base, vec3(.075, .056, .040), dirt * .85) * mix(1., .42, wet);
+    s = Look(base, mix(.78, .16, wet) + .10 * k.b, 0., wet);
+  } else { // a checkered flag
+    vec2 uv; flag(p - FLAG, uv);
+    float check = step(.5, fract(floor(uv.x * 8.) * .5 + floor(uv.y * 6.) * .5 + .01) );
+    s = Look(mix(vec3(.022), vec3(.80, .74, .60), check), .85, 0., 0.);
+    float weave = .85 + .3 * noise(vec3(uv * vec2(240., 170.), 1.));
+    glow += beam(p) * SUN * s.base * weave * .10 * (.35 + abs(dot(n, SUN_DIR))); // thin enough for the sun to come through
+  }
+  vec3 air = mix(vec3(.060, .046, .034), ROOM, .5 + .5 * n.y) + vec3(.40, .48, .60) * max(n.z, 0.);
+  vec3 f0 = mix(vec3(.04), s.base, s.metal), c = glow;
+  c += s.base * (1. - s.metal) * (SUN * sun * max(dot(n, SUN_DIR), 0.) / PI + air * ao);
+  c += SUN * sun * specular(n, v, SUN_DIR, max(s.rough, .08), f0);
+  if (s.metal > .5 && s.rough > .2) c += s.base * ao * (air * 1.5 + .5 * room(p, reflect(-v, n)) * vec3(.8, 1., .8)); // the metal under the paint
+  if (s.coat > .1) c += SUN * sun * specular(n, v, SUN_DIR, .07, vec3(.04)) * s.coat * .5;
+  return c;
+}
+
+/* ---------- dynamic reflections: follow the bounce and see what is there right now ---------- */
+
+vec3 bounce(vec3 p, vec3 dir, int steps) {
+  vec3 still = room(p, dir);
+  if (MIRROR < .01) return still;
+  vec2 h = march(p, dir, 6., steps);
+  if (h.x < 0.) return still;
+  vec3 at = p + dir * h.x; Look s; float ao;
+  if (at.z < WALL) return still;
+  vec3 n = h.y > 5.5 && h.y < 6.5 ? vec3(0, 1, 0) : slope(at, .004), c = lit(at, n, -dir, h.y, h.x + 3., false, s, ao);
+  if (s.metal > .5) c += s.base * room(at, reflect(dir, n)) * .7;
+  return mix(still, c, MIRROR);
+}
+
+vec3 shade(vec3 p, vec3 ray, float what, float t) {
+  vec3 n = slope(p, .0010 + .0006 * t); Look s; float ao;
+  if (what > 5.5 && what < 6.5) { // the fine grain of the stones is still a normal map
+    float lod = log2(max(t * .55, 1.)), e = .006 * exp2(lod), h = textureLod(uStones, p.xz * .36, lod).r;
+    vec2 g = vec2(textureLod(uStones, (p.xz + vec2(e, 0)) * .36, lod).r, textureLod(uStones, (p.xz + vec2(0, e)) * .36, lod).r) - h;
+    n = normalize(vec3(-g.x / e * .055, 1., -g.y / e * .055));
+  }
+  vec3 c = lit(p, n, -ray, what, t, true, s, ao);
+  float nv = max(dot(n, -ray), 0.); vec3 r = reflect(ray, n);
+  if (s.metal > .5 && s.rough < .2) c += s.base * bounce(p + n * .012, r, 40) * mix(.6, 1., ao);          // chrome
+  else if (s.coat > .1) c += (.04 + .96 * pow(1. - nv, 5.)) * s.coat * bounce(p + n * .012, r, 32) * ao; // clear coat, wet stone
+  return c;
+}
+
+/* ---------- splash particles: drops thrown out where the wheels land, and the rings they leave ---------- */
+
+float ringed(vec2 p) { // how high the water stands here
+  float h = .0009 * (noise(vec3(p * 5., uTime * .5)) - .5) + .0006 * (noise(vec3(p * 13., uTime * .9)) - .5);
+  for (float side = -1.; side < 2.; side += 2.) {
+    float d = length(p - wheelSpot(side)), at = landed * 1.15;
+    h += SPLASH * .012 * sin(26. * (d - at)) * exp(-7. * abs(d - at + .10)) * exp(-1.7 * landed) * smoothstep(0., .06, landed);
+  }
+  return h;
+}
+float drops(vec3 from, vec3 ray, float far, out vec3 n) { // the nearest drop in the air, or `far`
+  float best = far; n = vec3(0, 1, 0);
+  if (landed > 1. || SPLASH < .01) return best;
+  for (float side = -1.; side < 2.; side += 2.) {
+    vec2 spot = wheelSpot(side); vec3 base = vec3(spot.x, WATER, spot.y), m = from - base - vec3(0, .35, 0);
+    float b = dot(m, ray); if (b * b - dot(m, m) + 1.3 < 0.) continue;
+    for (float i = 0.; i < 34.; i++) {
+      vec3 r = hash3(vec3(i, side, 4.)); float a = (i + r.x) / 34. * 2. * PI, out_ = .40 + 1.1 * r.y, up = 1.0 + 1.9 * r.z;
+      vec3 speed = vec3(cos(a) * out_, up, sin(a) * out_), at = base + vec3(cos(a), 0, sin(a)) * .16 + speed * landed - vec3(0, 2.9 * landed * landed, 0);
+      if (at.y < WATER) continue;
+      vec3 trail = (speed - vec3(0, 5.8 * landed, 0)) * (.001 + .009 * BLUR); // a fast drop is a streak
+      float size = (.0045 + .014 * r.x * r.x * r.x) * SPLASH;
+      // ray against a capsule
+      vec3 d = trail * 2., o = from - at + trail; float dd = dot(d, d), dr = dot(d, ray), od = dot(o, d), or_ = dot(o, ray), oo = dot(o, o);
+      float A = dd - dr * dr, B = dd * or_ - od * dr, C = dd * oo - od * od - size * size * dd, H = B * B - A * C;
+      float hit = -1.; vec3 c = vec3(0);
+      if (H >= 0. && A > 1e-7) { float t = (-B - sqrt(H)) / A, y = od + t * dr; if (y > 0. && y < dd) { hit = t; c = d * y / dd; } else { c = y <= 0. ? vec3(0) : d; vec3 e = o - c; float eb = dot(ray, e), eh = eb * eb - dot(e, e) + size * size; if (eh > 0.) hit = -eb - sqrt(eh); } }
+      if (hit > 0. && hit < best) { best = hit; n = normalize(o + ray * hit - c); }
+    }
+  }
+  return best;
+}
+vec3 pool(vec3 p, vec3 ray, float ground_, vec3 under) {
+  float e = .012, h = ringed(p.xz);
+  vec3 n = normalize(vec3(h - ringed(p.xz + vec2(e, 0)), e, h - ringed(p.xz + vec2(0, e))));
+  float f = .05 + .95 * pow(1. - max(dot(n, -ray), 0.), 4.);
+  vec3 r = reflect(ray, n); r.y = abs(r.y);
+  return under * exp(-ground_ * vec3(9., 11., 14.)) * (1. - f) + bounce(p + vec3(0, .004, 0), r, 44) * f;
+}
+
+/* ---------- leaf translucency: lit from behind, a leaf glows, and its veins show ---------- */
+
+const vec3 LEAF_AT[7] = vec3[7](vec3(-.60, 2.16, 1.00), vec3(-.76, 1.98, 1.06), vec3(-.48, 1.84, .98), vec3(-.66, 1.70, 1.10), vec3(-.42, 1.58, 1.02), vec3(-.92, 2.26, .94), vec3(-.54, 1.46, 1.06));
+const vec3 LEAF_TO[7] = vec3[7](vec3(.85, -.35, .10), vec3(-.80, -.55, .15), vec3(.90, -.45, -.10), vec3(-.70, -.70, .10), vec3(.75, -.65, .20), vec3(-.95, -.10, .05), vec3(.05, -1., .05));
+float vine(vec3 p) {
+  float d = 9.; vec3 a = vec3(-1.35, 2.95, .80);
+  d = min(d, rod(p, a, vec3(-.92, 2.38, .92), .013)); d = min(d, rod(p, vec3(-.92, 2.38, .92), vec3(-.64, 2.08, 1.02), .012));
+  d = min(d, rod(p, vec3(-.64, 2.08, 1.02), vec3(-.60, 1.74, 1.05), .011)); return min(d, rod(p, vec3(-.60, 1.74, 1.05), vec3(-.50, 1.42, 1.05), .009));
+}
+float leafWidth(float v) { return .37 * pow(max(sin(PI * pow(clamp(v, 0., 1.), .74)), 0.), .85); }
+float leaves(vec3 from, vec3 ray, float far, int skip, out vec3 uvi, out vec3 n) { // flat cards, each one swaying a little
+  float best = far; uvi = vec3(0); n = vec3(0, 0, 1);
+  for (int i = 0; i < 7; i++) {
+    if (i == skip) continue;
+    float k = float(i), len = .30 + .07 * fract(k * .618);
+    vec3 along = normalize(LEAF_TO[i] + vec3(.10 * sin(now * 1.5 + k * 1.9), .06 * sin(now * 2.1 + k), .22 * sin(now * 1.2 + k * 2.7)));
+    vec3 face = normalize(cross(along, normalize(vec3(.25 * sin(k * 2.4), 1., .35 * cos(k * 1.7))))); face = normalize(cross(cross(along, vec3(.30 * sin(k * 5.), .35 * cos(k * 3.), 1.)), along));
+    vec3 across = cross(along, face);
+    float t = dot(LEAF_AT[i] - from, face) / dot(ray, face);
+    if (t < .02 || t > best) continue;
+    vec3 q = from + ray * t - LEAF_AT[i]; float v = dot(q, along) / len, u = dot(q, across) / len;
+    if (v < 0. || v > 1. || abs(u) > leafWidth(v)) continue;
+    best = t; uvi = vec3(u, v, k); n = normalize(face * -sign(dot(ray, face)) + across * u * 1.3);
+  }
+  return best;
+}
+vec3 leafLight(vec3 p, vec3 ray, vec3 uvi, vec3 n) {
+  float u = abs(uvi.x), v = uvi.y;
+  float vein = max(smoothstep(.022, .008, u), .75 * smoothstep(.10, .02, abs(fract((v - u * .85) * 7.5) - .5)) * smoothstep(0., .05, u));
+  vec3 other, m; float sun = beam(p);
+  if (sun > .01 && leaves(p, SUN_DIR, 3., int(uvi.z), other, m) < 3.) sun *= .22; // another leaf's shadow shows right through
+  vec3 through = mix(vec3(.36, .52, .035), vec3(.15, .27, .02), vein) * (.8 + .4 * noise(vec3(uvi.xy * 14., uvi.z)));
+  vec3 c = vec3(.040, .105, .024) * (ROOM * 1.6 + vec3(.34, .42, .52) * max(n.z, 0.)) * (1. - .3 * vein);
+  c += LEAF * SUN * sun * through * (.35 + .65 * abs(dot(n, SUN_DIR))) * .42;
+  return c + SUN * sun * specular(n, -ray, SUN_DIR, .35, vec3(.04)) + room(p, reflect(ray, n)) * .03;
+}
+
+/* ---------- god rays, part 2: walk through the dusty air and add up the light in it ---------- */
+
+float carShade(vec3 p) { // the car cuts its shape out of the light. An egg is close enough
+  vec3 size = vec3(1.42, .42, .42), q = (toCar(p) - vec3(-.10, .68, 0)) / size;
+  vec3 d = vec3(SUN_DIR.x * TURN.x - SUN_DIR.z * TURN.y, SUN_DIR.y, SUN_DIR.x * TURN.y + SUN_DIR.z * TURN.x) / size;
+  float t = -dot(q, d) / dot(d, d);
+  return t < 0. ? 1. : smoothstep(.75, 1.15, length(q + d * t));
+}
+vec4 haze(vec3 from, vec3 ray, float far, float dither) { // rgb is glow, a is how much still gets through
+  float clear_ = 1., steps = 26., reach = min(far, 8.6), size = reach / steps, toSun = dot(ray, SUN_DIR), g = .40; vec3 glow = vec3(0);
+  float phase = (1. - g * g) / pow(1. + g * g - 2. * g * toSun, 1.5) * .20;
+  for (float i = 0.; i < steps; i++) {
+    vec3 p = from + ray * size * (i + dither);
+    float open = beam(p); if (open > .01) open *= carShade(p);
+    float thick = .034 * (.35 + 1.3 * noise(p * vec3(1.1, 1.5, 1.1) + vec3(uTime * .05, -uTime * .02, uTime * .03)));
+    float pass = exp(-thick * size);
+    glow += clear_ * (1. - pass) * (SUN * phase * mix(.12, open * open * 2.1, RAYS) * smoothstep(1.3, 4.4, size * (i + dither)) + ROOM * .25); // not right in your face
+    clear_ *= pass;
+  }
+  return vec4(glow, clear_);
+}
+
+/* ---------- volumetric dust: specks that only light up where the sun reaches them ---------- */
+
+vec3 motes(vec3 from, vec3 ray, vec3 side, vec3 top, float far) {
+  float sum = 0.;
+  for (int i = 0; i < 7; i++) {
+    float k = float(i), d = .9 + .62 * k; if (d > far) break;
+    vec3 p = from + ray * d, w = p + vec3(.12 * sin(now * .21 + k), -.035 * now + .06 * sin(now * .33 + k * 2.), 0.) + k * 3.7;
+    vec2 g = vec2(dot(w, side), dot(w, top)) * 7.5, cell = floor(g); vec3 r = hash3(vec3(cell, k + 3.));
+    vec2 f = fract(g) - .5 - (r.xy - .5) * .8;
+    float size = (.022 + .05 * r.z * r.z) * mix(1.9, 1., smoothstep(0., 2., k)), speck = smoothstep(size, size * .25, length(f)) * step(.36, fract(r.z * 7.3)) * mix(.5, 1., smoothstep(0., 2., k));
+    if (speck > .001) sum += speck * beam(p) * (.6 + .4 * sin(now * 2. * r.x + r.y * 40.)); // they tumble, so they twinkle
+  }
+  return SUN * .22 * sum;
+}
+
+/* ---------- plain blocks: the same scene in flat gray boxes ---------- */
+
+float blocks(vec3 p) {
+  vec3 q = toCar(p), m = vec3(q.xy, abs(q.z)); bool back = q.x > 0.; float R = back ? .38 : .33;
+  float d = min(p.y, p.z - WALL);
+  d = min(d, box(q - vec3(-.02, .68, 0), vec3(1.42, .32, .36)));
+  d = min(d, box(m - vec3(back ? .98 : -.95, R, .55), vec3(R, R, .12)));
+  d = min(d, box(p - FLAG, vec3(FLAG_SIZE * .5, .02)));
+  return min(d, box(p - vec3(-.62, 1.84, 1.02), vec3(.34, .36, .10)));
+}
+vec3 plain(vec3 from, vec3 ray) {
+  float t = 0., h = 1.; for (int i = 0; i < 70; i++) { h = blocks(from + ray * t); if (h < .001 || t > 14.) break; t += h; }
+  vec3 p = from + ray * t; vec2 k = vec2(1, -1) * .001;
+  vec3 n = normalize(k.xyy * blocks(p + k.xyy) + k.yyx * blocks(p + k.yyx) + k.yxy * blocks(p + k.yxy) + k.xxx * blocks(p + k.xxx)), l = normalize(vec3(-.55, .80, .50));
+  float lit_ = 1.; for (float s = .03, i = 0.; i < 60.; i++) { float b = blocks(p + n * .01 + l * s); if (b < .0005) { lit_ = 0.; break; } lit_ = min(lit_, 14. * b / s); s += clamp(b, .01, .3); if (s > 5.) break; }
+  return vec3(.52) * (.34 + .16 * n.y + .62 * lit_ * max(dot(n, l), 0.)) * mix(1., .75, smoothstep(4., 11., t));
+}
+
+vec3 film(vec3 x) { // filmic tone mapping: bright things roll off instead of clipping
+  x = mat3(.59719, .076, .0284, .35458, .90834, .13383, .04823, .01566, .83777) * x;
+  x = (x * (x + .0245786) - .000090537) / (x * (.983729 * x + .4329510) + .238081);
+  return clamp(mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602) * x, 0., 1.);
+}
+
+vec3 picture(vec3 eye, vec3 ray, vec3 side, vec3 top, float dither) {
+  float far = ray.z < 0. ? min((WALL - eye.z) / ray.z, 14.) : 14.;
+  vec2 h = march(eye, ray, far, 96); float t = h.x > 0. ? h.x : far; vec3 c, p = eye + ray * t;
+  if (h.x > 0.) {
+    c = shade(p, ray, h.y, t);
+    float w = (WATER - eye.y) / ray.y;
+    if (h.y > 5.5 && h.y < 6.5 && p.y < WATER && w > 0.) { t = w; c = pool(eye + ray * w, ray, WATER - p.y, c); }
+  } else c = ray.z < 0. ? wall(p.xy) : room(eye, ray);
+
+  vec3 n; float drop = drops(eye, ray, t, n);
+  if (drop < t) { // a drop is a tiny lens: see-through in the middle, bright on the edge
+    t = drop; vec3 at = eye + ray * t; float f = .03 + .97 * pow(1. - max(dot(n, -ray), 0.), 4.);
+    c = mix(c * .85 + .02, room(at, reflect(ray, n)) * .8 + .05, f) + SUN * beam(at) * (.035 + .10 * f + specular(n, -ray, SUN_DIR, .20, vec3(.06)));
+  }
+  float walk = max((eye.z - 1.25) / max(-ray.z, .05), .1);
+  for (int i = 0; i < 18 && walk < t; i++) { float d = vine(eye + ray * walk); if (d < .002) { t = walk; vec3 at = eye + ray * t; c = vec3(.045, .075, .020) * (ROOM + .3) + SUN * beam(at) * vec3(.05, .08, .015) * .5; break; } walk += d; if (eye.z + ray.z * walk < .6) break; }
+  vec3 uvi; float leaf = leaves(eye, ray, t, -1, uvi, n);
+  if (leaf < t) { t = leaf; c = leafLight(eye + ray * t, ray, uvi, n); }
+
+  vec4 m = haze(eye, ray, t, dither); c = c * m.a + m.rgb;
+  if (DUST > .01) c += DUST * motes(eye, ray, side, top, t);
+  return c;
+}
+
+void main() {
+  float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy + 5.588238 * mod(uFrame, 64.), vec2(.06711056, .00583715))));
+  /* ---------- motion blur: the shutter is open for a while, and every pixel looks at its own moment in it ---------- */
+  now = uTime - BLUR * .042 * grain;
+  float up = hop(now); TILT = vec2(cos(up), sin(up)); landed = mod(uTime - .62, 3.6);
+
+  vec2 uv = (gl_FragCoord.xy - vec2(.5, .5 + uLift) * uSize) / min(uSize.x, uSize.y * .92);
+  float tall = smoothstep(1.1, .6, uSize.x / uSize.y), yaw = uLook.x, pitch = uLook.y, away = mix(4.5, 5.0, tall);
+  vec3 target = vec3(.24, mix(.86, .82, tall), 0.);
+  vec3 eye = target + away * vec3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)); eye.y = max(eye.y, .12);
+  vec3 fwd = normalize(target - eye), side = normalize(cross(fwd, vec3(0, 1, 0))), top = cross(side, fwd);
+  vec3 ray = normalize(fwd * 1.42 + side * uv.x + top * uv.y), c = vec3(0);
+  PIXEL = 1. / (1.42 * min(uSize.x, uSize.y * .92));
+
+  if (uPlain < .995) c = film(picture(eye, ray, side, top, fract(grain + .37)) * 1.12);
+  c = mix(vec3(dot(c, vec3(.2126, .7152, .0722))), c, 1.16);
+  c = pow(max(c, 0.), vec3(1. / 2.2));
+  if (uPlain > .005) c = mix(c, pow(plain(eye, ray), vec3(1. / 2.2)), uPlain);
+  vec2 edge = gl_FragCoord.xy / uSize - .5;
+  c *= 1. - .40 * dot(edge, edge) * (1. - uPlain);
+  color = vec4(c + (grain - .5) / 255., 1.);
+}
+</script>
+
+<script>
+(function () {
+  const EFFECTS = [
+    ['Metallic flake paint', 'Thousands of tilted flakes under a clear coat. Off, and it\'s a green plastic toy.'],
+    ['Displacement', 'The stones really stick up. Off, and they\'re a picture of stones.'],
+    ['Leaf translucency', 'Sun comes through the leaves and shows the veins. Off, and they\'re black paper.'],
+    ['Soft shadows', 'Edges blur the further light travels. Off, and it\'s all cut with scissors.'],
+    ['Dynamic reflections', 'Paint, chrome and puddle see what\'s there right now. Off, and they see an empty barn.'],
+    ['God rays', 'Dusty air shows every gap in the wall. Off, and light has no direction.'],
+    ['Volumetric dust', 'Specks that only light up in the sun. Off, and the beams are empty.'],
+    ['Cloth simulation', 'Springs and gusts of wind move the flag. Off, and it\'s cardboard.'],
+    ['Splash particles', 'The wheels land and the puddle notices. Off, and it doesn\'t.'],
+    ['Motion blur', 'The shutter stays open a moment. Off, and fast things stutter.'],
+  ];
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('view'), still = /[?&]still/.test(location.search); // ?still is for taking pictures: nothing moves until asked
+  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: still });
+  if (!gl) { $('sorry').hidden = false; return; }
+
+  /* ---------- the raw ingredients, made here so there is nothing to download ---------- */
+  let seed = 7;
+  const random = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
+  const cube = new Uint8Array(32 * 32 * 32).map(() => random() * 256);
+  function rough(size, cells) { // soft random bumps that repeat without a seam
+    const grid = Float32Array.from({ length: cells * cells }, random), ease = (t) => t * t * (3 - 2 * t);
+    return (x, y) => {
+      const u = x / size * cells, v = y / size * cells, i = Math.floor(u), j = Math.floor(v), a = ease(u - i), b = ease(v - j);
+      const at = (p, q) => grid[((q + cells) % cells) * cells + (p + cells) % cells];
+      return (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b;
+    };
+  }
+  function cobbles(size, across, rows) { // worn stones in rows, every other row shifted by half: height, tint, dirt
+    const stones = Array.from({ length: across * rows }, () => ({ high: .72 + .28 * random(), tint: random(), lean: [random() - .5, random() - .5], thin: [.03 + .05 * random(), .04 + .06 * random()] }));
+    const big = rough(size, 24), small = rough(size, 90), fine = rough(size, 230), out = new Uint8Array(size * size * 4);
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const wave = (big(x, y) - .5) * .10, v = y / size * rows + wave, row = Math.floor(v), u = x / size * across + (((row % 2) + 2) % 2) * .5 + wave, col = Math.floor(u);
+      const s = stones[((row + rows) % rows) * across + (col + across) % across], fx = u - col - .5, fy = v - row - .5;
+      const ax = Math.abs(fx) - (.5 - s.thin[0]) + .20, ay = Math.abs(fy) - (.5 - s.thin[1]) + .24; // a box with round corners
+      const edge = Math.hypot(Math.max(ax / .20, 0), Math.max(ay / .24, 0));
+      const top = edge < 1 ? Math.pow(1 - Math.pow(edge, 3), .42) : 0;
+      const chips = (small(x, y) - .5) * .16 + (fine(x, y) - .5) * .07;
+      const h = top > 0 ? .14 + top * (s.high * .74 + s.lean[0] * fx * .28 + s.lean[1] * fy * .28 + chips) : .08 + .10 * small(x, y) + .05 * fine(x, y);
+      const k = (y * size + x) * 4;
+      out[k] = 255 * Math.max(0, Math.min(1, h)); out[k + 1] = 255 * s.tint; out[k + 2] = 255 * (.25 + .5 * big(x, y) + .25 * fine(x, y)); out[k + 3] = 255;
+    }
+    return out;
+  }
+
+  /* ---------- cloth simulation: points held together by springs, pulled by gravity and gusts of wind ---------- */
+  const NX = 20, NY = 14, W = 1.45, H = 1.05;
+  const rest = new Float32Array(NX * NY * 3), at_ = new Float32Array(NX * NY * 3), was = new Float32Array(NX * NY * 3), springs = [];
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+    const k = j * NX + i;
+    rest.set([(i / (NX - 1) - .5) * W, (j / (NY - 1) - .5) * H, 0], k * 3);
+    const tie = (a, b, stiff) => { if (i + a >= 0 && i + a < NX && j + b < NY) springs.push([k, k + a + b * NX, Math.hypot(a * W / (NX - 1), b * H / (NY - 1)), stiff]); };
+    tie(1, 0, 1); tie(0, 1, 1); tie(1, 1, .9); tie(-1, 1, .9); tie(3, 0, .35); tie(0, 3, .35); // along the threads, across them, and some against bending
+  }
+  at_.set(rest); was.set(rest);
+  const pinned = (k) => k >= (NY - 1) * NX && [0, 6, 13, 19].includes(k % NX); // four clothespins, so it sags in between
+  let clothTime = 0;
+  function blow() { // one step, 1/60 of a second
+    const dt = 1 / 60, t = clothTime += dt, gust = .55 + .75 * Math.sin(t * .9) + .55 * Math.sin(t * 2.3 + 1) + .2 * Math.sin(t * 4.1);
+    for (let k = 0; k < NX * NY; k++) {
+      const p = k * 3, x = at_[p], y = at_[p + 1], z = at_[p + 2];
+      if (pinned(k)) { at_[p] = rest[p] * .93; at_[p + 1] = rest[p + 1]; at_[p + 2] = 0; continue; }
+      const push = gust * (1.0 + .9 * Math.sin(x * 3.4 - t * 3.1 + y * 1.4));
+      at_[p] += (x - was[p]) * .985 + (.5 * Math.sin(t * 1.7 + y * 3)) * dt * dt;
+      at_[p + 1] += (y - was[p + 1]) * .985 - 3.4 * dt * dt;
+      at_[p + 2] += (z - was[p + 2]) * .985 + push * dt * dt;
+      was[p] = x; was[p + 1] = y; was[p + 2] = z;
+    }
+    for (let n = 0; n < 8; n++) for (const [a, b, long, stiff] of springs) {
+      const p = a * 3, q = b * 3, dx = at_[q] - at_[p], dy = at_[q + 1] - at_[p + 1], dz = at_[q + 2] - at_[p + 2];
+      const d = Math.hypot(dx, dy, dz) || 1e-6, fix = (d - long) / d * .5 * stiff, pa = pinned(a) ? 0 : 1, pb = pinned(b) ? 0 : 1, share = 2 / Math.max(1, pa + pb);
+      if (pa) { at_[p] += dx * fix * share; at_[p + 1] += dy * fix * share; at_[p + 2] += dz * fix * share; }
+      if (pb) { at_[q] -= dx * fix * share; at_[q + 1] -= dy * fix * share; at_[q + 2] -= dz * fix * share; }
+    }
+  }
+  for (let n = 0; n < 240; n++) blow(); // let it settle before anyone looks
+
+  function texture(unit, kind, filter, wrap, upload) {
+    const tex = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(kind, tex);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); upload();
+    for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(kind, p, wrap);
+    gl.texParameteri(kind, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(kind, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  }
+  // draw the flag from the front onto a small grid, so the shader can look up depth and position no matter how it folds
+  const GX = 128, GY = 96, VW = 1.84, VH = 1.38, seen = new Float32Array(GX * GY * 4), mark = new Uint8Array(GX * GY); // depth, which spot of the flag (2), how far to its edge
+  function hang() {
+    seen.fill(0); mark.fill(0);
+    const spot = (k) => [(at_[k * 3] / VW + .5) * GX - .5, (at_[k * 3 + 1] / VH + .5) * GY - .5, at_[k * 3 + 2], (k % NX) / (NX - 1), Math.floor(k / NX) / (NY - 1)];
+    const fill = (a, b, c) => {
+      const area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]); if (Math.abs(area) < 1e-6) return;
+      for (let y = Math.max(0, Math.ceil(Math.min(a[1], b[1], c[1]))); y <= Math.min(GY - 1, Math.max(a[1], b[1], c[1])); y++) for (let x = Math.max(0, Math.ceil(Math.min(a[0], b[0], c[0]))); x <= Math.min(GX - 1, Math.max(a[0], b[0], c[0])); x++) {
+        const v = ((x - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (y - a[1])) / area, w = ((b[0] - a[0]) * (y - a[1]) - (x - a[0]) * (b[1] - a[1])) / area, u = 1 - v - w;
+        if (u < -1e-4 || v < -1e-4 || w < -1e-4) continue;
+        const k = (y * GX + x) * 4, z = u * a[2] + v * b[2] + w * c[2];
+        if (mark[k / 4] && seen[k] > z) continue; // the fold in front wins
+        seen[k] = z; seen[k + 1] = u * a[3] + v * b[3] + w * c[3]; seen[k + 2] = u * a[4] + v * b[4] + w * c[4]; mark[k / 4] = 1;
+      }
+    };
+    for (let j = 0; j < NY - 1; j++) for (let i = 0; i < NX - 1; i++) { const k = j * NX + i, [a, b, c, d] = [k, k + 1, k + NX, k + NX + 1].map(spot); fill(a, b, d); fill(a, d, c); }
+    for (let pass = 2; pass < 4; pass++) for (let y = 0; y < GY; y++) for (let x = 0; x < GX; x++) { // the spots just past the edge copy their neighbor, so nothing smears
+      const k = (y * GX + x) * 4; if (mark[k / 4]) continue;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const p = (y + dy) * GX + x + dx; if (x + dx < 0 || x + dx >= GX || y + dy < 0 || y + dy >= GY || !mark[p] || mark[p] === pass) continue;
+        seen[k] = seen[p * 4]; seen[k + 1] = seen[p * 4 + 1]; seen[k + 2] = seen[p * 4 + 2]; mark[k / 4] = pass; break;
+      }
+    }
+    const cell = VW / GX, far = (x, y, k, steps) => { for (const [dx, dy, d] of steps) if (x + dx >= 0 && x + dx < GX && y + dy >= 0 && y + dy < GY) seen[k] = Math.min(seen[k], seen[k + (dy * GX + dx) * 4] + d * cell); };
+    for (let k = 0; k < mark.length; k++) seen[k * 4 + 3] = mark[k] === 1 ? -.5 * cell : 9;
+    for (let y = 0; y < GY; y++) for (let x = 0; x < GX; x++) far(x, y, (y * GX + x) * 4 + 3, [[-1, 0, 1], [0, -1, 1], [-1, -1, 1.41], [1, -1, 1.41]]);
+    for (let y = GY - 1; y >= 0; y--) for (let x = GX - 1; x >= 0; x--) far(x, y, (y * GX + x) * 4 + 3, [[1, 0, 1], [0, 1, 1], [1, 1, 1.41], [-1, 1, 1.41]]);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, GX, GY, 0, gl.RGBA, gl.FLOAT, seen);
+  }
+  const build = (type, source) => {
+    const sh = gl.createShader(type); gl.shaderSource(sh, source); gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(sh));
+    return sh;
+  };
+  let at;
+  function setup() {
+    const program = gl.createProgram();
+    gl.attachShader(program, build(gl.VERTEX_SHADER, '#version 300 es\nvoid main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0., 1.); }'));
+    gl.attachShader(program, build(gl.FRAGMENT_SHADER, $('scene').textContent.trim()));
+    gl.linkProgram(program); gl.useProgram(program); gl.bindVertexArray(gl.createVertexArray());
+    at = (name) => gl.getUniformLocation(program, name);
+    texture(0, gl.TEXTURE_3D, gl.LINEAR, gl.REPEAT, () => gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, 32, 32, 32, 0, gl.RED, gl.UNSIGNED_BYTE, cube));
+    texture(1, gl.TEXTURE_2D, gl.LINEAR_MIPMAP_LINEAR, gl.REPEAT, () => { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 512, 512, 0, gl.RGBA, gl.UNSIGNED_BYTE, stones); gl.generateMipmap(gl.TEXTURE_2D); });
+    texture(2, gl.TEXTURE_2D, gl.LINEAR, gl.CLAMP_TO_EDGE, hang);
+    gl.uniform1i(at('uNoise'), 0); gl.uniform1i(at('uStones'), 1); gl.uniform1i(at('uCloth'), 2);
+  }
+  const stones = cobbles(512, 9, 12);
+  canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+  canvas.addEventListener('webglcontextrestored', setup);
+
+  /* ---------- drawing ---------- */
+  const want = EFFECTS.map(() => 1), now = EFFECTS.map(() => 1);
+  let frames = 0, lift = 0, held = false, plain = 0, yaw = .06, pitch = .15, toYaw = yaw, toPitch = pitch, scale = .6;
+  function draw(time) {
+    const w = Math.max(1, Math.round(canvas.clientWidth * scale)), h = Math.max(1, Math.round(canvas.clientHeight * scale));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    gl.viewport(0, 0, w, h);
+    gl.uniform2f(at('uSize'), w, h); gl.uniform1f(at('uTime'), time); gl.uniform2f(at('uLook'), yaw, pitch); gl.uniform1f(at('uLift'), lift); gl.uniform1f(at('uPlain'), plain); gl.uniform1f(at('uFrame'), frames++);
+    gl.uniform1fv(at('uOn[0]'), now); hang();
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  window.lowrider = { effects: EFFECTS.map((e) => e[0]), draw(o) { Object.assign(now, (o && o.on) || now); if (o && o.look) [yaw, pitch] = o.look; if (o && o.scale) scale = o.scale; plain = (o && o.plain) || 0; for (let n = (o && o.blow) || 0; n > 0; n--) blow(); draw((o && o.time) || 0); gl.finish(); } };
+
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let clock = 0, last = 0, slow = 0, quick = 0, before = 0, most = Math.max(1.25, Math.min(window.devicePixelRatio || 1, 2));
+  function pace(dt) { // as sharp as this screen can be without dropping frames
+    if (dt > 42 || (before && dt > 22)) { slow++; quick = 0; } else if (dt < 19) { quick++; slow = Math.max(0, slow - 1); } else quick = 0;
+    if (slow > 6) { // too much. undo the last step up and stay there, or go softer
+      if (before) most = scale = before; else scale = Math.max(.3, scale * .84);
+      slow = before = 0;
+    }
+    if (quick > 90) { before = 0; if (scale < most) { before = scale; scale = Math.min(most, scale * 1.12); } quick = 0; }
+  }
+  const makeRoom = () => { lift = still ? 0 : Math.max(0, document.querySelector('.panel').offsetHeight - 110) / 2 / innerHeight; };
+  addEventListener('resize', makeRoom);
+  let owed = 0;
+  function frame(ms) {
+    const dt = Math.min(200, ms - last); last = ms;
+    clock += calm ? 0 : dt / 1000;
+    pace(dt);
+    const ease = 1 - Math.pow(.0015, dt / 1000);
+    now.forEach((v, i) => { now[i] = Math.abs(want[i] - v) < .01 ? want[i] : v + (want[i] - v) * ease; });
+    const to = held ? 1 : 0; plain = Math.abs(to - plain) < .01 ? to : plain + (to - plain) * Math.min(1, ease * 1.6);
+    yaw += (toYaw + (calm ? 0 : .06 * Math.sin(clock * .13)) - yaw) * ease; pitch += (toPitch - pitch) * ease;
+    if (!calm) for (owed = Math.min(owed + dt / 1000, .1); owed > 1 / 60; owed -= 1 / 60) blow();
+    if (!gl.isContextLost()) draw(clock);
+    requestAnimationFrame(frame);
+  }
+  if (still) setup();
+  else requestAnimationFrame(() => setTimeout(() => {
+    try { setup(); } catch (e) { $('sorry').textContent = 'This phone or browser can\'t run the scene. Try it on a newer one.'; $('sorry').hidden = false; throw e; }
+    about(0); makeRoom(); last = performance.now(); requestAnimationFrame(frame);
+  })); // let the page show up first
+
+  /* ---------- the switches ---------- */
+  const about = (i) => {
+    const b = document.createElement('b'); b.textContent = EFFECTS[i][0] + (want[i] ? ' on. ' : ' off. ');
+    $('about').replaceChildren(b, EFFECTS[i][1]);
+  };
+  EFFECTS.forEach(([name], i) => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.textContent = name; b.setAttribute('aria-pressed', 'true');
+    b.onclick = () => { want[i] = want[i] ? 0 : 1; b.setAttribute('aria-pressed', String(Boolean(want[i]))); about(i); };
+    li.append(b); $('switches').append(li);
+  });
+  if (!still) $('about').textContent = 'Filling the tires.';
+  const hold = (yes) => { held = yes; $('none').classList.toggle('held', yes); };
+  $('none').addEventListener('pointerdown', (e) => { $('none').setPointerCapture(e.pointerId); hold(true); });
+  for (const e of ['pointerup', 'pointercancel', 'blur']) $('none').addEventListener(e, () => hold(false));
+  $('none').addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); hold(true); } });
+  $('none').addEventListener('keyup', () => hold(false));
+  $('none').addEventListener('contextmenu', (e) => e.preventDefault());
+
+  let from = null;
+  canvas.addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY, toYaw, toPitch]; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!from) return;
+    toYaw = Math.max(-.95, Math.min(.80, from[2] - (e.clientX - from[0]) * .006));
+    toPitch = Math.max(.02, Math.min(.60, from[3] + (e.clientY - from[1]) * .005));
+  });
+  for (const e of ['pointerup', 'pointercancel']) canvas.addEventListener(e, () => { from = null; });
+})();
+</script>
+</body>
+</html>
