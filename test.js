@@ -184,24 +184,49 @@ test('tickets come out in an order that works', () => {
   assert.equal(translate('SIMMER BOUNCER DRIP: pinball').tickets.find((t) => t.word === 'DRIP').effort, 'low');
 });
 
-test('REALISM means the ten effects, surfaces first and then light', () => {
-  const skin = ['procedural noise', 'normal maps', 'roughness maps', 'subsurface scattering'];
-  const glow = ['ambient occlusion', 'soft directional shadows', 'planar reflections', 'water caustics', 'fresnel rim light', 'volumetric fog'];
+test('REALISM means these effects, in the order you would build them', () => {
+  const skin = ['photoscanned assets', 'procedural noise', 'normal maps', 'roughness maps', 'displacement', 'subsurface scattering', 'leaf translucency', 'metallic flake paint'];
+  const glow = ['ambient occlusion', 'soft directional shadows', 'dynamic reflections', 'planar reflections', 'water caustics', 'fresnel rim light', 'volumetric fog', 'volumetric dust', 'god rays'];
+  const wiggle = ['cloth simulation', 'splash particles', 'motion blur'];
   const jobs = (text) => translate(text).tickets.map((t) => `${t.word} ${t.what}`);
-  const all = [`SKIN ${skin.join(', ')}`, `GLOW ${glow.join(', ')}`, 'NITRO speed, no lag'];
-  for (const text of ['REALISM: pinball', 'make pinball realistic', 'pinball needs realism', 'add realism to pinball', 'photorealistic: pinball', 'realisim: pinball']) assert.deepEqual(jobs(text), all, text);
-  assert.deepEqual(jobs('REALISM GLOW: pinball'), [all[1]], 'naming a half means only that half');
-  assert.deepEqual(jobs('REALISM water: pinball')[0], `SKIN water: ${skin.join(', ')}`);
-  assert.deepEqual(jobs('REALISM NO fog 86 caustics: pinball')[1], `GLOW ${glow.filter((x) => !/fog|caustics/.test(x)).join(', ')}`);
+  const all = ['DRIP plain blocks (see it all in flat gray first)', `SKIN ${skin.join(', ')}`, `WIGGLE ${wiggle.join(', ')}`, `GLOW ${glow.join(', ')}`, 'NITRO speed, no lag'];
+  for (const text of ['REALISM: pinball', 'make pinball realistic', 'pinball needs realism', 'add realism to pinball', 'realisim: pinball']) assert.deepEqual(jobs(text), all, text);
+  assert.deepEqual(jobs('REALISM GLOW: pinball'), [all[3]], 'naming a part means only that part');
+  assert.deepEqual(jobs('REALISM water: pinball')[1], `SKIN water: ${skin.join(', ')}`);
+  assert.deepEqual(jobs('REALISM NO fog 86 caustics NO dust: pinball')[3], `GLOW ${glow.filter((x) => !/fog|caustics|dust/.test(x)).join(', ')}`);
   assert.equal(line('make me a realistic fishing game'), 'COOK: make me a realistic fishing game', 'a new game is still an idea');
+
+  // HYPERREALISM is the same list, taken further
+  for (const text of ['HYPERREALISM: pinball', 'make pinball hyperrealistic', 'photorealistic: pinball', 'hyper realism: pinball', 'hyperealism: pinball']) {
+    const r = translate(text);
+    assert.equal(r.line, 'HYPERREALISM: pinball', text);
+    assert.deepEqual(jobs(text), all, text);
+    assert.deepEqual(r.tickets.map((t) => t.effort), ['normal', 'max', 'high', 'max', 'normal']);
+    assert.match(r.prompt, /next to a photo of the real thing/);
+  }
+  assert.equal(line('make me a hyperrealistic roping game'), 'COOK: make me a hyperrealistic roping game');
+
+  // POLISH and GLOWUP borrow the show-offs, and say it's only for games
+  for (const text of ['POLISH: pinball', 'make pinball pop', 'GLOWUP: pinball']) {
+    const said = jobs(text).join('\n');
+    for (const x of ['displacement', 'leaf translucency', 'metallic flake paint', 'soft shadows', 'dynamic reflections', 'volumetric dust', 'god rays', ...wiggle]) assert.ok(said.includes(x), `${text} has no ${x}`);
+    assert.ok(!/photoscan|plain blocks/.test(said) && /in a game: /.test(said), text);
+  }
+  assert.deepEqual(jobs('POLISH NO god rays GLOW: pinball'), ['GLOW lighting, shadows, mood, and in a game: soft shadows, dynamic reflections, volumetric dust']);
+  assert.deepEqual(jobs('POLISH GLOW neon signs: pinball'), ['GLOW neon signs'], 'they said exactly what');
+
   // naming the effects yourself works too, and every one of them stays on the ticket
   const said = 'Add procedural noise, normal mapping,  roughness map, ambient occlusion, soft directional shadows, subsurface scattering, planar reflection, water caustics, fresnel rim light, some volumetric fog/mist to pinball';
   assert.deepEqual(jobs(said), ['SKIN procedural noise, normal mapping, roughness map, subsurface scattering',
     'GLOW ambient occlusion, soft directional shadows, planar reflection, water caustics, fresnel rim light, volumetric fog, mist']);
-  // the recipe and the scene cover all ten
-  const page = file('REALISM.md'); const scene = file('realism.html');
-  for (const x of [...skin, ...glow]) assert.ok(page.toLowerCase().includes(x.replace('fresnel rim light', 'fresnel rim')), `REALISM.md has nothing on ${x}`);
-  [...skin, ...glow].forEach((x, k) => assert.ok(scene.includes(`${k + 1}. ${x.split(' ')[0]}`), `realism.html has no part marked ${k + 1}. ${x}`));
+  assert.deepEqual(jobs('Plain blocks\nPhotoscanned assets\nMetallic flake paint\nCloth simulation\nDynamic reflections\nDisplacement\nLeaf translucency\nSoft shadows\nSplash particles\nVolumetric dust\nGod rays\nMotion blur'),
+    ['DRIP plain blocks', 'SKIN photoscanned assets, metallic flake paint, displacement, leaf translucency', 'WIGGLE cloth simulation, splash particles, motion blur', 'GLOW dynamic reflections, soft shadows, volumetric dust, god rays']);
+
+  // the recipe covers all of them, in every engine, and the scene has what it says it has
+  const page = file('REALISM.md').toLowerCase(); const scene = file('realism.html');
+  for (const x of ['plain blocks', ...skin, ...glow, ...wiggle]) assert.ok(page.includes(x), `REALISM.md has nothing on ${x}`);
+  ['procedural', 'normal', 'roughness', 'subsurface', 'ambient', 'soft', 'planar', 'water', 'fresnel', 'volumetric'].forEach((x, k) => assert.ok(scene.includes(`${k + 1}. ${x}`), `realism.html has no part marked ${k + 1}. ${x}`));
+  for (const engine of ['three', 'godot', 'unreal']) assert.ok(file(`skills/jalapenoscript/references/realism-${engine}.md`).split('\n').filter((l) => /^- .+: .+/.test(l)).length > 20, engine);
 });
 
 test('the /goal line can be checked and always ends', () => {
@@ -260,7 +285,7 @@ test('AI tools can load the skill, and it stays small', () => {
   assert.ok(skill.includes(pocket()) && skill.includes('references/rules.md') && skill.includes('scripts/jalapeno.js'));
   assert.ok(!rules().includes('"""'), 'three quotes in a row would end the Modelfile early');
   // about 4 characters to a token. These get read over and over, so think twice before raising a limit
-  assert.ok(description.length < 540 && pocket().length < 1750 && skill.length < 3700 && rules().length < 4900,
+  assert.ok(description.length < 540 && pocket().length < 2100 && skill.length < 3800 && rules().length < 5100,
     `description ${description.length}, pocket ${pocket().length}, skill ${skill.length}, rules ${rules().length}`);
 });
 

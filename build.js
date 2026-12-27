@@ -11,7 +11,7 @@ const version = VERSION.replace(/\.0$/, '');
 // AI tools read this at the start of every chat to decide when to load the skill, so every word costs.
 const description = 'Reads hype words as build orders. Use when someone types ZERG, SWARM, HATCH, BOSS, LOOP, GOGOGO, COOK, '
   + 'PREP, TICKETS, CRITIC, SIMMER, LORE, DRIP, JUICE, BOUNCER, POLISH or REALISM in any spelling, slang or emoji, says things like '
-  + '"let him cook" or "go crazy", or wants a game or app planned, polished or split into tickets. Says how to split the work, '
+  + '"let him cook" or "make it pop", or wants a game or app planned, polished or split into tickets. Says how to split the work, '
   + 'what done means and how to spend fewer tokens.';
 
 const skill = `---
@@ -35,7 +35,7 @@ Got Node? The script knows every word, typo and slang. It writes the tickets in 
     node scripts/jalapeno.js --stuck T1 "why" TICKETS.md
     node scripts/jalapeno.js --next TICKETS.md
 
-REALISM? Read [references/realism.md](references/realism.md) first: how to do each effect, what it's called in Three.js, Godot and Unreal, and how to tell it worked.
+REALISM or HYPERREALISM? Read [references/realism.md](references/realism.md) first: how to do each effect right and how to tell it worked. It links to the names for your engine.
 
 No Node, or not sure what a word means? Read [references/rules.md](references/rules.md). It's the whole language on one page.
 `;
@@ -142,7 +142,8 @@ function examples(want = 1000) {
       [`add ${x} to ${mine}`, `${a}: ${mine}`], [`add ${x} and ${y} to ${mine}`, `${a} ${b}: ${mine}`],
       [`${mine} needs better ${x}`, `REITERATE ${a}: ${mine}`], [`give ${mine} better ${x} and ${y}`, `REITERATE ${a} ${b}: ${mine}`],
       [`make the ${x} better in ${mine}`, `${a} REITERATE: ${mine}`], [`polish the ${x} in ${mine}`, `POLISH ${a}: ${mine}`],
-      [`polish ${mine}`, `POLISH: ${mine}`], [`make ${mine} more realistic`, `REALISM: ${mine}`], [`add realism to ${mine}`, `REALISM: ${mine}`], [`add multiplayer to ${mine}`, `PARTY: ${mine}`], [`give ${mine} a glow up`, `GLOWUP: ${mine}`],
+      [`polish ${mine}`, `POLISH: ${mine}`], [`make ${mine} more realistic`, `REALISM: ${mine}`], [`add realism to ${mine}`, `REALISM: ${mine}`], [`make ${mine} hyperrealistic`, `HYPERREALISM: ${mine}`], [`make ${mine} pop`, `POLISH: ${mine}`],
+      [`add god rays to ${mine}`, `GLOW god rays: ${mine}`], [`${mine} needs cloth simulation and splash particles`, `WIGGLE "cloth simulation, splash particles": ${mine}`], [`add multiplayer to ${mine}`, `PARTY: ${mine}`], [`give ${mine} a glow up`, `GLOWUP: ${mine}`],
     ]);
   };
   const idea = () => { const it = pick(['', 'make me ', 'build ']) + pick(IDEAS); return [it, 'COOK: ' + it]; };
@@ -165,12 +166,30 @@ function examples(want = 1000) {
 }
 
 const read = (name) => fs.readFileSync(path.join(__dirname, name), 'utf8');
+
+/* ---------- REALISM.md is one page for people. An AI only needs the names in its own engine, so the skill keeps those apart ---------- */
+
+function recipe() {
+  const [how, names, rest] = read('REALISM.md').split(/^## (?:What it's called in your engine|The rest of the family)\n+/m);
+  const rows = names.split('\n').filter((l) => /^\| /.test(l)).map((l) => l.split('|').slice(1, -1).map((cell) => cell.trim()));
+  const tip = (name) => names.split('\n').find((l) => l.startsWith(`- **${name}**: `)).replace(/^- \*\*.*?\*\*: /, '');
+  const engine = (name, column) => `# REALISM in ${rows[0][column]}\n\nWhat each effect is called here. How to do them right is in [realism.md](realism.md).\n\n`
+    + `${rows.slice(1).map((r) => `- ${r[0]}: ${r[column]}`).join('\n')}\n\nEasy to trip on: ${tip(name)}\n`;
+  return {
+    'realism.md': `${how.replace(/\(realism\.html\)/g, '(../assets/realism.html)')}## What it's called in your engine\n\nOpen only yours: [Three.js](realism-three.md), [Godot](realism-godot.md) or [Unreal](realism-unreal.md).\n\n`
+      + `Photoscans: ${tip('Photoscans')}\n\n## The rest of the family\n\n${rest}`,
+    'realism-three.md': engine('Three.js', 1),
+    'realism-godot.md': engine('Godot', 2),
+    'realism-unreal.md': engine('Unreal', 3),
+  };
+}
+
 const files = {
   'JALAPENOSCRIPT.md': rules(),
   'POCKET.md': pocket(),
   'skills/jalapenoscript/SKILL.md': skill,
   'skills/jalapenoscript/references/rules.md': rules(),
-  'skills/jalapenoscript/references/realism.md': read('REALISM.md').replace('(realism.html)', '(../assets/realism.html)'),
+  ...Object.fromEntries(Object.entries(recipe()).map(([name, text]) => ['skills/jalapenoscript/references/' + name, text])),
   'skills/jalapenoscript/assets/realism.html': read('realism.html'),
   'skills/jalapenoscript/scripts/jalapeno.js': read('jalapeno.js'),
   Modelfile: modelfile,

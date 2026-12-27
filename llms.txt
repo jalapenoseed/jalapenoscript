@@ -11,15 +11,15 @@ To speak it, read the pocket version and follow it. It's six lines and works wit
 
 ## Start here
 
-- [Pocket version](POCKET.md): the whole language in about 490 tokens
+- [Pocket version](POCKET.md): the whole language in about 580 tokens
 - [The rules](JALAPENOSCRIPT.md): every detail, on one page
 - [Agent skill](skills/jalapenoscript/SKILL.md): for any tool that reads SKILL.md. Install with `npx skills add jalapenoseed/jalapenoscript`
-- [Realism recipe](REALISM.md): what REALISM means, ten effects done right, with their names in Three.js, Godot and Unreal
+- [Realism recipe](REALISM.md): what REALISM and HYPERREALISM mean, 20 effects done right, with their names in Three.js, Godot and Unreal
 
 ## More
 
 - [README](README.md): the version for people
 - [Translator](jalapeno.js): turns any line into tickets and written orders, and keeps the list. One file, no dependencies, no AI needed
-- [Realism scene](realism.html): all ten effects in one WebGL shader, each in its own function, free to copy
+- [Realism scene](realism.html): ten of the effects in one WebGL shader, each in its own function, free to copy
 - [Modelfile](Modelfile): the rules baked into a local Ollama model
 - [Examples](examples.jsonl): 1,000 messy lines with the right answers, in chat format, free to train on

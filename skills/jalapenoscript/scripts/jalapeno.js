@@ -1,5 +1,5 @@
 /*!
- * JalapeñoScript v0.6.0
+ * JalapeñoScript v0.7.0
  * The JavaScript of vibecoding. MIT License, (c) 2026 Jalapeño Seed Productions
  *
  * One file, no dependencies. Works in Node and in a plain <script> tag.
@@ -20,7 +20,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const VERSION = '0.6.0';
+  const VERSION = '0.7.0';
   const MAX = 10; // nobody needs ZERG 9999
   const AT_ONCE = 4; // agents at a time when nobody says how many
 
@@ -45,8 +45,18 @@
    *  things slang that names the job itself, so "water caustics" stays on the ticket instead of turning into "lighting"
    *  Everything in their lists only counts near other commands, like nouns do.
    *
-   *  Combos come last. `is` lists the words they stand for.
+   *  Combos come last. `is` lists the words they stand for. They can also have:
+   *  parts   what those words mean inside this one, like SKIN and GLOW in REALISM
+   *  extras  what a game gets on top
+   *  more    the combo this one takes further
    * ------------------------------------------------------------------ */
+  /* What makes a game pop. POLISH and GLOWUP add these, REALISM has them all and more. */
+  const POP = {
+    SKIN: 'displacement, leaf translucency, metallic flake paint',
+    GLOW: 'soft shadows, dynamic reflections, volumetric dust, god rays',
+    WIGGLE: 'cloth simulation, splash particles, motion blur',
+  };
+
   const WORDS = {
     /* ---------- moves: how to work ---------- */
     ZERG: {
@@ -328,7 +338,8 @@
       also: ['art', 'graphics', 'sprites', 'models', 'icons', '🎨', 'graphic', 'artwork', 'visuals', 'visual', 'art style', 'art direction', 'gfx',
         'aesthetic', 'aesthetics', 'colors', 'style', 'looks', '🖌'],
       things: ['sprite', 'sprite sheet', 'illustration', 'illustrations', 'pixel art', 'concept art', 'character art', 'key art', '3d models',
-        '3d model', 'meshes', 'mesh', 'icon', 'app icon', 'logo', 'drawings', 'color palette', 'portrait', 'portraits'],
+        '3d model', 'meshes', 'mesh', 'icon', 'app icon', 'logo', 'drawings', 'color palette', 'portrait', 'portraits',
+        'plain blocks', 'gray blocks', 'grey blocks', 'blockout', 'block out', 'graybox', 'greybox', 'gray box', 'grey box', 'whitebox'],
     },
     SKIN: {
       station: true,
@@ -345,7 +356,10 @@
         'normal mapping', 'roughness', 'roughness map', 'roughness maps', 'roughness mapping', 'subsurface scattering', 'subsurface', 'sss',
         'bump map', 'bump maps', 'bump mapping', 'displacement', 'displacement map', 'displacement maps', 'parallax mapping',
         'parallax occlusion mapping', 'triplanar', 'triplanar mapping', 'detail map', 'detail maps', 'clear coat', 'clearcoat', 'metalness',
-        'anisotropy', 'wetness', 'wet surfaces', 'weathering', 'surface imperfections', 'uvs', 'uv map', 'uv maps', 'wood grain', 'decals'],
+        'anisotropy', 'wetness', 'wet surfaces', 'weathering', 'surface imperfections', 'uvs', 'uv map', 'uv maps', 'wood grain', 'decals',
+        'photoscanned assets', 'photoscanned textures', 'photoscans', 'photo scans', 'photogrammetry', 'megascans', 'scanned assets', 'scanned textures',
+        'metallic flake paint', 'metal flake paint', 'metallic flake', 'metal flake', 'metalflake', 'flake paint', 'candy paint', 'car paint',
+        'metallic paint', 'leaf translucency', 'translucent leaves', 'translucency'],
     },
     GLOW: {
       station: true,
@@ -363,7 +377,8 @@
         'water caustics', 'fresnel', 'fresnel rim light', 'rim light', 'rim lighting', 'fog', 'mist', 'haze', 'volumetric fog', 'volumetric light',
         'volumetric lighting', 'god rays', 'light shafts', 'global illumination', 'bounce light', 'ray tracing', 'raytracing', 'path tracing',
         'ambient light', 'sunlight', 'moonlight', 'sunset', 'golden hour', 'time of day', 'day night cycle', 'day and night', 'atmosphere', 'bloom',
-        'hdr', 'tone mapping', 'color grading', 'depth of field', 'dof', 'motion blur', 'lens flare'],
+        'hdr', 'tone mapping', 'color grading', 'depth of field', 'dof', 'lens flare', 'dynamic reflections', 'dynamic reflection', 'real time reflections',
+        'volumetric dust', 'dust', 'dust motes', 'dust particles', 'dust in the light', 'dust in the air', 'godrays', 'god ray', 'sunbeams', 'sun beams', 'light beams', 'sun shafts'],
     },
     WIGGLE: {
       station: true,
@@ -377,7 +392,8 @@
       no: 'Nothing moves.',
       also: ['animation', 'animations', 'animate', 'motion', 'movement', '🕺', 'anim', 'anims', 'animating', '💃'],
       things: ['rigging', 'rig', 'keyframes', 'tween', 'tweens', 'easing', 'transitions', 'transition', 'walk cycle', 'run cycle', 'idle animation',
-        'ragdoll', 'mocap', 'squash and stretch', 'wobble', 'jiggle', 'bounce', 'dance', 'wind sway', 'inverse kinematics'],
+        'ragdoll', 'mocap', 'squash and stretch', 'wobble', 'jiggle', 'bounce', 'dance', 'wind sway', 'inverse kinematics', 'cloth simulation',
+        'cloth sim', 'cloth physics', 'cloth', 'splash particles', 'splashes', 'water splashes', 'motion blur'],
     },
     BANGER: {
       station: true,
@@ -405,7 +421,7 @@
       no: 'No new screens.',
       also: ['ui', 'screens', 'interface', 'gui', 'user interface', '🖥', 'layout', 'front end', 'frontend', 'responsive', '📱'],
       things: ['menu', 'menus', 'hud', 'button', 'buttons', 'screen', 'main menu', 'pause menu', 'title screen', 'start screen', 'settings screen',
-        'loading screen', 'health bar', 'minimap', 'font', 'fonts', 'typography', 'dark mode', 'mobile layout'],
+        'loading screen', 'splash screen', 'health bar', 'minimap', 'font', 'fonts', 'typography', 'dark mode', 'mobile layout'],
     },
     JUICE: {
       station: true,
@@ -490,9 +506,10 @@
       is: 'SKIN GLOW WIGGLE JUICE NITRO PARTY BOUNCER',
       does: "finish what's already there: SKIN GLOW WIGGLE JUICE NITRO PARTY BOUNCER",
       rule: "SKIN GLOW WIGGLE JUICE NITRO PARTY BOUNCER on what's already there. Name stations and it's only those",
-      order: "Polish what's already there. No new features. Skip any ticket that doesn't fit and say so.",
+      extras: POP,
+      order: "Polish what's already there, in its own style: a pixel game gets pixel splashes and pixel light beams. No new features. Skip whatever doesn't fit and say so.",
       no: 'No polish yet.',
-      also: ['polish it', 'shine it up', 'finishing touches', 'make it pop', 'buff it', '💅',
+      also: ['polish it', 'shine it up', 'finishing touches', 'make it pop', 'make it really pop', 'buff it', '💅',
         'polish it up', 'final polish', 'final touches', 'make it shine', 'buff it out', 'spit shine', 'make it professional',
         'garnish', 'plate it', '💎'],
       nouns: ['shine', 'production ready', 'shiny'],
@@ -501,6 +518,7 @@
       use: 'GLOWUP',
       is: 'DRIP SKIN GLOW WIGGLE FACE',
       does: 'make it look amazing: DRIP SKIN GLOW WIGGLE FACE',
+      extras: POP,
       no: 'Leave the looks alone.',
       also: ['make it pretty', 'make it look good', 'make it look better', 'make it beautiful', 'beautify', '💄',
         'make it gorgeous', 'prettier', 'look better', 'restyle', '👗'],
@@ -508,18 +526,36 @@
     },
     REALISM: {
       use: 'REALISM x',
-      is: 'SKIN GLOW NITRO',
-      does: 'make x look real: true materials, true light, air you can see',
-      parts: { // what SKIN and GLOW mean when it has to look real
-        SKIN: { x: 'procedural noise, normal maps, roughness maps, subsurface scattering', boss: 'nothing looks like plastic, no tiling, holds up close and far', think: 3 },
-        GLOW: { x: 'ambient occlusion, soft directional shadows, planar reflections, water caustics, fresnel rim light, volumetric fog', boss: 'turn any one off and it looks worse', think: 3 },
+      is: 'DRIP SKIN GLOW WIGGLE NITRO',
+      does: 'make x look real: true materials, true light, true motion',
+      parts: { // what these mean when it has to look real. `short` is for the pocket version
+        DRIP: { x: 'plain blocks', how: 'see it all in flat gray first', short: 'plain gray blocks first', boss: 'sizes, camera and light already look right with no detail on' },
+        SKIN: { x: 'photoscanned assets, procedural noise, normal maps, roughness maps, displacement, subsurface scattering, leaf translucency, metallic flake paint',
+          short: 'photoscans, procedural noise, normal, roughness and displacement maps, subsurface scattering, leaf translucency, metallic flake paint',
+          boss: 'nothing looks like plastic, no tiling, holds up close and far', think: 3 },
+        GLOW: { x: 'ambient occlusion, soft directional shadows, dynamic reflections, planar reflections, water caustics, fresnel rim light, volumetric fog, volumetric dust, god rays',
+          short: 'ambient occlusion, soft shadows, dynamic and planar reflections, caustics, rim light, volumetric fog and dust, god rays',
+          boss: 'turn any one off and it looks worse', think: 3 },
+        WIGGLE: { x: 'cloth simulation, splash particles, motion blur', boss: 'everything moves like it weighs something, and motion blur has an off switch' },
       },
-      order: "Real means physically based materials, HDR light and filmic tone mapping under everything. Bring in the rest of that family when the scene needs it: global illumination, contact shadows, parallax, wet surfaces, depth of field, wind. Skip what the scene doesn't have, like caustics with no water, and say so.",
+      order: "Real means physically based materials, HDR light and filmic tone mapping under everything. Plain blocks is a way to judge shapes and light, not a reason to throw art away. Bring in the rest of that family when the scene needs it: global illumination, contact shadows, wet surfaces, depth of field, wind. Skip what the scene doesn't have, like caustics with no water, and say so.",
       no: "It doesn't have to look real.",
       also: ['make it realistic', 'make it look real', 'make it look realistic', 'make it real', '📸'],
-      nouns: ['realistic', 'more realistic', 'photorealistic', 'photorealism', 'photoreal', 'photo realistic', 'hyperrealistic', 'hyperrealism', 'hyper realistic',
-        'ultra realistic', 'super realistic', 'full realism', 'look real', 'looks real', 'look more real', 'look like real life', 'feel real',
+      nouns: ['realistic', 'more realistic', 'full realism', 'look real', 'looks real', 'look more real', 'look like real life', 'feel real',
         'lifelike', 'true to life', 'next gen graphics', 'aaa graphics'],
+    },
+    HYPERREALISM: {
+      use: 'HYPERREALISM x',
+      is: 'DRIP SKIN GLOW WIGGLE NITRO CRITIC',
+      more: 'REALISM',
+      does: 'REALISM until x passes for a photo',
+      boss: 'next to a photo of the real thing, nobody can pick the fake one',
+      order: "Don't stop at realistic. Work from real photos and hold every round next to them. Add what people forget: dust, scratches, fingerprints, loose threads, lens and film grain. Trace the light if the engine can.",
+      no: "It doesn't have to pass for a photo.",
+      also: ['make it hyperrealistic', 'make it photorealistic', 'make it look like a photo'],
+      nouns: ['hyperrealistic', 'hyper realistic', 'hyper realism', 'hyperreal', 'hyper real', 'ultra realistic', 'ultra realism', 'super realistic',
+        'photorealistic', 'photorealism', 'photoreal', 'photo realistic', 'photo realism', 'look like a photo', 'looks like a photo',
+        'indistinguishable from real life', 'cant tell its a game'],
     },
     CUTSCENE: {
       use: 'CUTSCENE',
@@ -573,7 +609,8 @@
 
   const isStation = (word) => Boolean(WORDS[word] && WORDS[word].station);
   const isCombo = (word) => Boolean(WORDS[word] && WORDS[word].is);
-  const hasParts = (word) => Boolean(WORDS[word] && WORDS[word].parts); // REALISM: a combo that can be about something
+  const about = (word) => isCombo(word) && / x$/.test(WORDS[word].use); // REALISM water: a combo that can be about something
+  const partsOf = (word) => WORDS[word].parts || (WORDS[word].more && WORDS[WORDS[word].more].parts);
   const NAMES = Object.keys(WORDS).filter((word) => word !== 'NO'); // NO gets read on its own
 
   /* Words that never show up by accident, so they count anywhere. */
@@ -584,7 +621,7 @@
   const ONCE = new Set([...MOODS, 'PREP', 'TICKETS', 'LEFTOVERS', 'CRITIC', ...NAMES.filter(isCombo)]);
   const COUNTS = new Set(['ZERG', 'SWARM', 'HATCH', 'CHICKEN', 'FLY', 'LOOP', 'REITERATE', 'SPICE']);
   const SPAWNS = new Set(['HATCH', 'CHICKEN', 'FLY']);
-  const takesX = (word) => SPAWNS.has(word) || isStation(word) || hasParts(word) || word === 'NO';
+  const takesX = (word) => SPAWNS.has(word) || isStation(word) || about(word) || word === 'NO';
 
   const set = (s) => new Set(s.split(' '));
   /* Real words that sit a letter or two away from ours. Never "fix" these. */
@@ -635,12 +672,15 @@
   const FILLER = set('a an the and then so but or of to with for in on at it its is are be do does ' +
     'please pls plz just lol lmao bro bruh dude man yo hey hi ok okay um umm uh like basically kinda ' +
     'sorta literally really very i im ill we you your youre me my us our want wanna need gonna get got ' +
-    'let lets can could would should also now here there this that thing stuff make build create give look looks ' +
+    'let lets can could would should also now here there this that thing stuff make build create give gimme look looks ' +
     'times time em him into too so much bit way even ever claude chatgpt gpt codex gemini grok cursor copilot ai bot');
   const NOUNISH = set('a an the my your his her our their this that these some any with about of for in on where whose');
   const NOT = set('no not dont without skip never minus cut ditch nix');
   const SMALL_TALK = new RegExp('^(?:\\s*(?:(?:oh|ok|okay|yo|yes|yeah|yep|nice|nice one|cool|sweet|dope|sick|awesome|amazing|great|perfect|love it|looks good|lol|haha|thanks|thank you|thx|'
     + 'next|actually|btw|by the way|(?:one more|another|last|next) thing)\\s*[,.!]+|(?:oh|btw|actually|by the way)(?=\\s))(?=\\s|$))+', 'i');
+  /* "add these to skydancer" above or below a list: the idea is skydancer */
+  const ADD_THESE = new RegExp("^(?:(?:ok|okay|now|please|also|and|can you|could you|lets|let's)\\s+)*(?:add|put|use|get|include|throw|implement|give me|i want|i need)\\s+(?:all\\s+)?(?:of\\s+)?"
+    + '(?:this|these|those|them|it|everything|the following)(?:\\s+(?:all|stuff|things|effects|below|above))*(?:\\s+(?:to|in|into|on|onto|for)\\s+([^]+?))?[\\s:.!]*$', 'i');
   const MORE = /^(any|more)$/; // no more dragons
   const CUTS = set('no without skip minus cut ditch nix'); // the ones that can leave a thing out: NO dragons
   const JOINERS = set('and then plus but so');
@@ -901,7 +941,7 @@
         if (k === 'also' || !run) {
           const thing = strict && t.plain && !soft && /[^s]s$/.test(t.plain) && !/^(agents|parts|pieces|chunks|tests|evals|subagents|worktrees|subtasks|tickets|leftovers|guts)$/.test(t.plain);
           if ((thing && hits === 1) || (strict && before && before.n !== undefined && !COUNTS.has(word))) unknown++;
-          else { weak++; if (hasParts(word) || (!soft && !isStation(word))) firm++; }
+          else { weak++; if (about(word) || (!soft && !isStation(word))) firm++; }
         } else { strong++; loudAt.push(i); }
         i += t.hit.len - 1;
         if (isTest(t) && k !== 'core') { while (i + 1 < toks.length && !stops(toks, i + 1)) i++; } // the test itself is not "unknown"
@@ -950,7 +990,7 @@
 
     /* What it is about: `HATCH level`, `HATCH 3 levels`, `DRIP boss sprite`, `NO dragons`. Returns where it stopped. */
     const thing = (i, item, shouted) => {
-      const station = isStation(item.word) || hasParts(item.word);
+      const station = isStation(item.word) || about(item.word);
       if (SPAWNS.has(item.word) && item.n === undefined && toks[i + 1] && toks[i + 1].n !== undefined && !toks[i + 1].hit) { item.n = toks[i + 1].n; i++; }
       const got = quoted(toks, i + 1, ctx.src);
       if (got) { item.x = got.text; return got.end; }
@@ -964,7 +1004,7 @@
       const another = (u) => u.hit && (mixed && shouted && !u.caps
         ? /^(loud|typo|phrase)$/.test(u.hit.kind) && !isStation(u.hit.word)
         : station ? (u.hit.soft ? j === from : !bossy(u)) : item.word === 'NO' ? j > from : !u.hit.soft);
-      const off = (k) => turnsOff(toks, k) || toks[k].cut || (item.word === 'NO' && k > from && isNot(toks[k])) || (isNot(toks[k]) && toks[k + 1] && (toks[k + 1].type === 'quote' || (station && toks[k + 1].hit)));
+      const off = (k) => turnsOff(toks, k) || toks[k].cut || (about(item.word) && isNot(toks[k])) || (item.word === 'NO' && k > from && isNot(toks[k])) || (isNot(toks[k]) && toks[k + 1] && (toks[k + 1].type === 'quote' || (station && toks[k + 1].hit)));
       while ((isWord(toks[j]) || (toks[j] && toks[j].text === '-')) && !off(j) && !another(toks[j])) j += toks[j].hit ? toks[j].hit.len : 1;
       if (j === from || !(ctx.hasJob || item.word === 'NO' || j < toks.length)) return i;
       item.x = ctx.src.slice(toks[from].s, toks[j - 1].e);
@@ -1119,7 +1159,7 @@
     });
 
     // "nice! one more thing, add music": the small talk in front is not part of the idea
-    const talk = src.match(SMALL_TALK);
+    const talk = src.match(SMALL_TALK) || src.match(/^\s*(?:to[ -]?do(?: list)?|tasks?|tickets?|checklist)\s*:[ \t]*(?=\n)/i); // and neither is "todo:" above a list
     if (talk && src.slice(talk[0].length).trim()) src = ' '.repeat(talk[0].length) + src.slice(talk[0].length);
 
     const toks = tokenize(src, made);
@@ -1188,6 +1228,8 @@
       }
     }
 
+    if (got.items.some((it) => isStation(it.word))) job = job.replace(ADD_THESE, (all, to) => to || '');
+
     const asTyped = typed.replace(/[“”„«»]/g, '"').replace(/[‘’‚`´]/g, "'").indexOf(job);
     if (job && asTyped >= 0) job = typed.slice(asTyped, asTyped + job.length); // the idea keeps its own quotes
     return finish(got, { typed, job, vibes: vibes.filter((t) => t.type === 'word' || t.type === 'emoji').map((t) => t.text) });
@@ -1197,7 +1239,7 @@
   function ask(toks) {
     let start = 0;
     while (toks[start] && toks[start].type === 'word' && !toks[start].hit && FILLER.has(toks[start].plain)
-      && !ABOUT.has(toks[start].plain) && !PUSH.has(toks[start].plain) && toks[start].plain !== 'give') start++;
+      && !ABOUT.has(toks[start].plain) && !PUSH.has(toks[start].plain) && (toks[start].plain !== 'give' || /^(me|us)$/.test((toks[start + 1] || {}).plain))) start++;
     const first = toks[start];
     if (!first || first.type !== 'word') return null;
 
@@ -1210,6 +1252,7 @@
         if (!/^(word|emoji)$/.test(t.type)) break;
         if (found && ABOUT.has(t.plain)) break;
         if (PUSH.has(t.plain)) { push = true; continue; }
+        if (found && /^(pop|slap)$/.test(t.plain) && (closes(i + 1) || ABOUT.has(toks[i + 1].plain))) t.hit = { word: 'POLISH', kind: 'phrase', len: 1 }; // make the lighting pop
         if (t.hit) {
           const { word, len, kind } = t.hit;
           if (isStation(word) || isCombo(word)) found = true;
@@ -1228,7 +1271,7 @@
     const plainly = (t) => !t.hit || (!isCombo(t.hit.word) && !/^(REITERATE|MEGA)$/.test(t.hit.word) && title(t) && title(toks[t.i - 1]))
       || Boolean(t.hit.soft && toks[t.i + 1] && /^(game|app|site|website|page)$/.test(toks[t.i + 1].plain));
 
-    const a = list(start, toks.slice(0, start).some((t) => t.plain === 'do')); // now do the music
+    const a = list(start, toks.slice(0, start).some((t) => /^(do|give|gimme)$/.test(t.plain))); // now do the music, give me god rays
     if (a) { // add music to pinball
       const t = toks[a.end]; const next = toks[a.end + 1];
       if (t && ABOUT.has(t.plain) && next && next.type === 'word') return { use: a.use, job: [], from: a.end + 1, onto: true };
@@ -1250,13 +1293,15 @@
     const make = toks.findIndex((t, k) => k < start && t.plain === 'make');
     if (make >= 0 && !/^(me|us|it)$/.test(toks[make + 1].plain || '')) { // make pinball more realistic
       let j = make + 1; let how = false;
-      while (toks[j] && wordy(toks[j]) && plainly(toks[j]) && !MANNERS.has(toks[j].plain) && !TELLS.has(toks[j].plain)) j++;
+      const pop = (k) => k > make + 1 && toks[k] && /^(pop|slap)$/.test(toks[k].plain) && closes(k + 1) && !/^(bubble|balloon|popcorn|cork|kernel)s?$/.test(toks[k - 1].plain); // make skydancer pop
+      while (toks[j] && wordy(toks[j]) && plainly(toks[j]) && !MANNERS.has(toks[j].plain) && !TELLS.has(toks[j].plain) && !pop(j)) j++;
       const named = toks.slice(make + 1, j);
       while (toks[j] && MANNERS.has(toks[j].plain) && !toks[j].hit) { how = true; j++; }
       const better = toks[j] && toks[j].hit && toks[j].hit.word === 'REITERATE' ? { use: toks.slice(j, j + toks[j].hit.len), end: j + toks[j].hit.len } : null;
+      if (pop(j)) toks[j].hit = { word: 'POLISH', kind: 'phrase', len: 1 };
       const b = named.some((t) => !FILLER.has(t.plain)) && (list(j, true) || better);
       const onto = b && toks[b.end] && ABOUT.has(toks[b.end].plain);
-      if (b && (closes(b.end) || onto) && (how || b.use.some((t) => t.hit && /^(REITERATE|REALISM|GLOWUP)$/.test(t.hit.word)))) {
+      if (b && (closes(b.end) || onto) && (how || b.use.some((t) => t.hit && (about(t.hit.word) || /^(REITERATE|GLOWUP|POLISH)$/.test(t.hit.word))))) {
         const rest = onto ? toks.slice(b.end) : [];
         const stop = rest.findIndex((t) => t.type === 'mark' || t.brk);
         const tail = stop < 0 ? rest : rest.slice(0, stop);
@@ -1291,8 +1336,20 @@
     const real = clauses.filter((c) => c.length);
     let openTest = false;
 
+    // a pasted list, one thing per line: every line is a job, and bullets and numbers are nothing
+    const lines = new Set(real.filter((c) => !c.gap && c.some((t) => t.hit) && c.every((t) => !wordy(t) || tied.has(t) || t.type === 'num' || FILLER.has(t.plain)
+      || (t.hit && (isStation(t.hit.word) || isCombo(t.hit.word) || /^(REITERATE|MEGA)$/.test(t.hit.word))))));
+    const rows = toks.filter((t) => t.brk).length > 1;
+    const pasted = [...lines].filter((c) => rows || c.some((t) => t.hit && t.hit.name)).length > (rows && asked ? 1 : 2);
+
     real.forEach((c, k) => {
       if (c.gap) return;
+      if (pasted) {
+        if (lines.has(c)) { c.forEach((t, i) => { if (i || t.type !== 'num') use.add(t); }); return; }
+        if (!c.some((t) => /^(word|emoji)$/.test(t.type))) return;
+        const len = c[0].hit && c[0].hit.name ? c[0].hit.len : 0;
+        if (len && c[len] && ABOUT.has(c[len].plain)) { c.slice(0, len).forEach((t) => use.add(t)); c.slice(len + 1).forEach((t) => keep.add(t)); return; } // ..., motion blur to pinball
+      }
       const onto = Boolean(asked && asked.onto && k === 0); // the pinball in "add music to pinball"
       const w = weigh(c, true);
       const joinedByAnd = k > 0 && real[k - 1].gap && /^(and|or)$/i.test(real[k - 1][0].text);
@@ -1364,7 +1421,7 @@
       if (same && (ONCE.has(it.word) || it.off || (it.word === 'LOOP' && it.n === undefined))) {
         same.mega = (same.mega || 0) + (it.mega || 0);
         if (same.n === undefined) same.n = it.n;
-        if (hasParts(it.word) && !it.off) same.x = both(same.x, it.x);
+        if (about(it.word) && !it.off) same.x = both(same.x, it.x);
         continue;
       }
       if (isStation(it.word)) { // DRIP boss, DRIP player is two jobs. DRIP, art is one.
@@ -1463,35 +1520,43 @@
     NEEDS[word] = all;
   }
 
-  /* In REALISM GLOW, the GLOW says which half of REALISM, so it isn't a job of its own. */
-  const reals = (items) => items.filter((o) => hasParts(o.word) && !o.off);
-  const realer = (it, combos) => !it.off && combos.some((o) => WORDS[o.word].parts[it.word]);
-
   /* Combos unpacked, doubles dropped, and a BOUNCER on every PARTY. */
   function spread(items) {
     const off = new Set(items.filter((it) => it.off).map((it) => it.word));
     const typed = new Set(items.filter((it) => !it.off).map((it) => it.word));
     const named = new Set([...typed].filter(isStation));
-    const out = []; const combos = reals(items);
+    const combos = items.filter((it) => isCombo(it.word) && !it.off);
     const cut = items.filter((it) => it.word === 'NO').map((it) => it.x.toLowerCase());
     const left = (list) => list.split(', ').filter((thing) => !cut.some((c) => thing.includes(c) || c.includes(thing))).join(', ');
-    const add = (word, from, part) => {
+    // what a station means inside this combo: 2 is REALISM's own version of it, 1 is the usual plus some extras
+    const meaning = (o, word) => {
+      const w = WORDS[o.word]; const part = (partsOf(o.word) || {})[word]; const extra = (w.extras || {})[word];
+      if (part) {
+        const x = left(part.x); const hard = part.think || WORDS[word].think;
+        return { rank: 2, gone: !x, x: (o.x ? `${o.x}: ` : '') + x + (part.how ? ` (${part.how})` : ''), boss: w.boss && part.think ? w.boss : part.boss, think: hard + (w.more && !part.how ? 1 : 0) };
+      }
+      if (extra && left(extra)) return { rank: 1, what: `${WORDS[word].does}, and in a game: ${left(extra)}` };
+      return { rank: 0 };
+    };
+    // in REALISM GLOW and POLISH GLOW, the GLOW says which part of it, so it isn't a job of its own
+    const swallowed = (it) => !it.off && isStation(it.word) && combos.some((o) => { const { rank } = meaning(o, it.word); return rank === 2 || (rank === 1 && !it.x); });
+    const out = [];
+    const add = (word, from) => {
+      const m = isStation(word) ? meaning(from, word) : { rank: 0 };
       const old = out.find((o) => o.word === word && o.kind === 'combo');
-      if (off.has(word) || (typed.has(word) && !part) || (old && (old.boss || !part))) return;
-      if (part && !left(part.x)) return;
-      const x = part ? (from.x ? `${from.x}: ` : '') + left(part.x) : undefined;
-      const item = { word, kind: 'combo', mega: from.mega, n: WORDS[word].n > 1 ? WORDS[word].n : undefined, x, boss: part && part.boss, think: part && part.think };
+      if (off.has(word) || m.gone || (typed.has(word) && !m.rank) || (old && m.rank <= (old.rank || 0))) return;
+      const item = { word, kind: 'combo', mega: from.mega, n: WORDS[word].n > 1 ? WORDS[word].n : undefined, x: m.x, what: m.what, boss: m.boss, think: m.think, rank: m.rank };
       if (old) out[out.indexOf(old)] = item; else out.push(item);
     };
     for (const it of items) {
-      if (!isCombo(it.word) || it.off) { if (!realer(it, combos)) out.push(it); continue; }
-      const { is, parts } = WORDS[it.word];
-      const only = parts && is.split(' ').some((word) => parts[word] && named.has(word)); // REALISM GLOW is only the light
-      for (const word of is.split(' ')) {
-        if (it.word === 'POLISH' && named.size && isStation(word)) continue; // POLISH GLOW is only the lighting
-        if (only && !named.has(word)) continue;
+      if (!isCombo(it.word) || it.off) { if (!swallowed(it)) out.push(it); continue; }
+      const words = WORDS[it.word].is.split(' ');
+      const narrow = it.word === 'POLISH' ? named.size : about(it.word) && words.some((word) => named.has(word) && partsOf(it.word)[word]);
+      for (const word of words) {
+        if (narrow && !named.has(word) && (about(it.word) || isStation(word))) continue; // REALISM GLOW is only the light
         const own = items.find((o) => o.word === word && !o.off);
-        add(word, own && own.x ? { ...it, x: own.x } : it, parts && parts[word]);
+        if (own && own.x && !about(it.word)) continue; // POLISH GLOW neon signs: they said exactly what
+        add(word, own && own.x ? { ...it, x: own.x } : it);
       }
     }
     const party = out.find((it) => it.word === 'PARTY' && !it.off);
@@ -1511,7 +1576,7 @@
       const w = WORDS[it.word];
       const copies = SPAWNS.has(it.word) ? it.n || 1 : 1;
       for (let k = 1; k <= copies; k++) {
-        const what = isStation(it.word) ? it.x || w.does
+        const what = isStation(it.word) ? it.what || it.x || w.does
           : (it.x ? (copies > 1 ? one(it.x) : it.x) : w.short) + (copies > 1 ? `, ${k} of ${copies}` : '');
         const think = (it.think || w.think || (it.word === 'FLY' ? 3 : 2)) + (it.mega || 0) + r.megaAll - (lean && it.word !== 'BOUNCER' ? 1 : 0);
         jobs.push({ word: it.word, what, boss: it.boss || w.boss || '', own: Boolean(it.boss), effort: LEVELS[Math.min(4, Math.max(1, think))], place: jobs.length });
@@ -1549,7 +1614,7 @@
     if (it.word === 'NO') return w.order.replace('{x}', () => it.x);
     if (it.off) return w.no;
     const many = it.n > 1;
-    if (isStation(it.word)) return `${it.word}: ${it.x ? `${it.x} (${w.does})` : w.does}. Done when: ${it.boss || w.boss}.${harder(it)}`;
+    if (isStation(it.word)) return `${it.word}: ${it.what || (it.x ? `${it.x} (${w.does})` : w.does)}. Done when: ${it.boss || w.boss}.${harder(it)}`;
     const go = r.items.some((o) => o.word === 'GOGOGO' && !o.off);
     let s = w.order.replace('{n}', () => it.n || AT_ONCE)
       .replace('{x}', () => `${SIZES[it.word]} ${it.x ? (many ? one(it.x) : it.x) : 'one of whatever came before this'}`)
@@ -1570,7 +1635,7 @@
     const out = ['JALAPEÑOSCRIPT ORDERS', '', 'The job: ' + (r.job || 'whatever we are already working on. If that is nothing yet, ask me one thing: "What are we cooking?"')];
 
     const moods = all.filter((it) => MOODS.has(it.word) || it.off || it.word === 'NO').map((it) => say(it, r));
-    for (const it of r.items) if (isCombo(it.word) && !it.off && WORDS[it.word].order) moods.push(WORDS[it.word].order);
+    for (const it of r.items) if (isCombo(it.word) && !it.off) moods.push(...[WORDS[it.word].more, it.word].filter((word) => word && WORDS[word].order).map((word) => WORDS[word].order));
     if (r.megaAll) moods.push(WORDS.MEGA.order);
     if (moods.length) out.push('', 'The whole time:', ...moods.map((s) => '- ' + s));
 
@@ -1741,9 +1806,14 @@
     return lines.join('\n');
   }
 
-  /* What a combo stands for, spelled out: SKIN (procedural noise, ...) GLOW (...) NITRO */
-  const inside = (word) => WORDS[word].is.split(' ').map((w) => (hasParts(word) && WORDS[word].parts[w] ? `${w} (${WORDS[word].parts[w].x})` : w)).join(' ')
-    + (hasParts(word) ? ', plus the rest of that family when the scene needs it' : '');
+  /* What a combo stands for, spelled out: DRIP (plain blocks) SKIN (photoscanned assets, ...) */
+  const inside = (word, brief) => {
+    const { is, rule, more, does } = WORDS[word];
+    if (rule && !(brief && word === 'FULLCOURSE')) return rule;
+    if (more) return does.replace(' x ', ' it ');
+    return is.split(' ').map((w) => (about(word) && partsOf(word)[w] ? `${w} (${(brief && partsOf(word)[w].short) || partsOf(word)[w].x})` : w)).join(' ')
+      + (about(word) ? ', plus the rest of that family when the scene needs it' : '');
+  };
 
   /* The one-page version for AIs. `npm run build` puts it in JALAPENOSCRIPT.md, the skill and the Modelfile. */
   function rules() {
@@ -1770,7 +1840,8 @@ ${each(isStation, (word, w) => `- ${word}: ${w.does} | ${w.boss}`)}
 
 ## Combos
 
-${each(isCombo, (word, w) => `- ${w.use} = ${w.rule || inside(word)}`)}
+${each(isCombo, (word, w) => `- ${w.use} = ${inside(word)}`)}
+- On a game, POLISH and GLOWUP borrow whatever suits its style from REALISM
 
 ## Tickets
 
@@ -1818,7 +1889,7 @@ Usual order: ${rounds.map((r) => r.join(' ')).join(' / ')}
     return `JalapeñoScript: hype words are a program. Run them on the idea after the colon. Closest word wins, never say "invalid". Answer first: "Heard: ZERG 3, COOK. Making pinball."
 How: ${NAMES.filter((w) => !isStation(w) && !isCombo(w)).map((w) => `${WORDS[w].use} ${WORDS[w].short}`).join('. ')}. NO x or 86 x ${WORDS.NO.short}.
 What: ${each(isStation)}. PARTY always brings BOUNCER.
-Combos: ${NAMES.filter(isCombo).filter((w) => WORDS[w].is.split(' ').length < 9).map((w) => `${w} = ${inside(w)}`).join('. ')}. FULLCOURSE = every station.
+Combos: ${NAMES.filter(isCombo).filter((w) => WORDS[w].is.split(' ').length < 9).map((w) => `${w} = ${inside(w, true)}`).join('. ')}. FULLCOURSE = every station. On a game, POLISH and GLOWUP borrow whatever suits its style from REALISM.
 Two jobs or more: one line each in TICKETS.md, under what they share (names, sizes, colors): \`- [ ] T2 DRIP boss sprite @art/ <- T1\`. <- waits for, @ files it owns. Start whatever waits for nothing.
 Name the change before you edit, check it after, stop when the test passes. No test? Write one first. If it never passes, say so. Ask before deleting or spending.
 `;

@@ -16,13 +16,13 @@ That line plans the job as tickets, writes the story first, draws the portrait a
 npx skills add jalapenoseed/jalapenoscript -g
 ```
 
-**You chat with an AI.** Paste [POCKET.md](POCKET.md) into it. That's the whole language in about 490 tokens, small enough to live in your `AGENTS.md` or `CLAUDE.md`. Want every detail? Paste [JALAPENOSCRIPT.md](JALAPENOSCRIPT.md) instead.
+**You chat with an AI.** Paste [POCKET.md](POCKET.md) into it. That's the whole language in about 580 tokens, small enough to live in your `AGENTS.md` or `CLAUDE.md`. Want every detail? Paste [JALAPENOSCRIPT.md](JALAPENOSCRIPT.md) instead.
 
 Then yell.
 
 ## You can't get it wrong
 
-Forgot the words? Can't spell? Never saw this page in your life? Doesn't matter. There are over 1,100 ways to say these words, and close enough counts.
+Forgot the words? Can't spell? Never saw this page in your life? Doesn't matter. There are over 1,200 ways to say these words, and close enough counts.
 
 | You type | It hears |
 |---|---|
@@ -32,6 +32,8 @@ Forgot the words? Can't spell? Never saw this page in your life? Doesn't matter.
 | `pinball needs better lighting and a story` | `REITERATE GLOW LORE: pinball` |
 | `polish the ttxtures and sounds in pinball` | `POLISH SKIN BANGER: pinball` |
 | `nice! now make pinball look real` | `REALISM: pinball` |
+| `make pinball pop` | `POLISH: pinball` |
+| `add god rays and splashes to pinball` | `GLOW god rays WIGGLE splashes: pinball` |
 | `86 the music, surprise me: pinball` | `NO BANGER SPICE 7: pinball` |
 | `take your time, ask me first: pinball` | `NO BLITZ NO GOGOGO: pinball` |
 | `👾🐝🥚🔁⚡🍳: pinball` | `ZERG 3 SWARM HATCH LOOP 3 BLITZ COOK: pinball` |
@@ -96,9 +98,10 @@ Every PARTY brings a BOUNCER. Connect people and the security ticket shows up by
 
 | Word | What it does | Also works |
 |---|---|---|
-| `POLISH` | finish what's already there: SKIN GLOW WIGGLE JUICE NITRO PARTY BOUNCER | shine it up, finishing touches, 💅 |
+| `POLISH` | finish what's already there: SKIN GLOW WIGGLE JUICE NITRO PARTY BOUNCER | make it pop, finishing touches, 💅 |
 | `GLOWUP` | make it look amazing: DRIP SKIN GLOW WIGGLE FACE | make it pretty, makeover, remaster, 💄 |
-| `REALISM x` | make x look real: true materials, true light, air you can see | make it realistic, photorealistic, lifelike, 📸 |
+| `REALISM x` | make x look real: true materials, true light, true motion | make it realistic, look real, lifelike, 📸 |
+| `HYPERREALISM x` | REALISM until x passes for a photo | hyperrealistic, photorealistic, make it look like a photo |
 | `CUTSCENE` | one story scene: LORE DRIP WIGGLE BANGER | cinematic, trailer, 🎬 |
 | `DRIVETHRU` | quick and cheap, just to try it: BLITZ SIMMER GOGOGO | prototype, whip it up, microwave it, 🍟 |
 | `SLOWCOOK` | do it right: PREP LOOP REITERATE CRITIC | low and slow, no shortcuts, 🍲 |
@@ -108,29 +111,33 @@ Every PARTY brings a BOUNCER. Connect people and the security ticket shows up by
 
 ### REALISM means something here
 
-Ask an AI for "realistic" and it guesses. `REALISM` asks for ten effects by name, surfaces first, then light:
+Ask an AI for "realistic" and it guesses. `REALISM` asks for these by name, in the order you'd build them:
 
-- **SKIN**: procedural noise, normal maps, roughness maps, subsurface scattering
-- **GLOW**: ambient occlusion, soft directional shadows, planar reflections, water caustics, fresnel rim light, volumetric fog
+- **Plain blocks** first, everything flat gray, until the sizes, camera and light look right
+- **SKIN**: photoscanned assets, procedural noise, normal maps, roughness maps, displacement, subsurface scattering, leaf translucency, metallic flake paint
+- **GLOW**: ambient occlusion, soft directional shadows, dynamic reflections, planar reflections, water caustics, fresnel rim light, volumetric fog, volumetric dust, god rays
+- **WIGGLE**: cloth simulation, splash particles, motion blur
 - **NITRO**: then it gets the frame rate back
 
 ![Two peppers on a rock in a pool, twice. On the left, smooth plastic shapes over flat blue paint. On the right, wet peppers, rough stone, clear water with light moving on the bottom, and mist.](realism.jpg)
 
-Same shapes, same sun. None of the ten on the left, all ten on the right. Open [realism.html](realism.html) in a browser to turn them off one at a time.
+Same shapes, same sun. No effects on the left, ten of them on the right. Open [realism.html](realism.html) in a browser to turn them off one at a time.
 
-[REALISM.md](REALISM.md) is the recipe your AI reads before it starts: how to do each one right, what it's called in Three.js, Godot and Unreal, and how to tell it worked. It covers the rest of the family too, like bounced light, contact shadows and wet surfaces.
+`HYPERREALISM` is the same list, pushed until it passes for a photo. `POLISH` and `GLOWUP` borrow the show-offs, from god rays to splashes, in the game's own style. A pixel game gets pixel splashes.
 
-`REALISM water` is about the water. `REALISM GLOW` does only the light. `REALISM NO fog` leaves out the fog.
+[REALISM.md](REALISM.md) is the recipe your AI reads before it starts: how to do each one right, what it's called in Three.js, Godot and Unreal, and how to tell it worked. The skill opens only the names for your engine.
+
+`REALISM water` is about the water. `REALISM GLOW` does only the light. `REALISM NO fog` leaves out the fog. Got your own list of effects? Paste it, one per line, and each one lands on the right ticket.
 
 ## Tickets
 
 Two jobs or more and your AI keeps a list, one line each, in `TICKETS.md`. This is `polish pinball`:
 
 ```
-- [ ] T1 SKIN textures, materials
-- [ ] T2 WIGGLE animation
+- [ ] T1 SKIN textures, materials, and in a game: displacement, leaf translucency, metallic flake paint
+- [ ] T2 WIGGLE animation, and in a game: cloth simulation, splash particles, motion blur
 - [ ] T3 PARTY multiplayer, accounts, chat
-- [ ] T4 GLOW lighting, shadows, mood <- T1
+- [ ] T4 GLOW lighting, shadows, mood, and in a game: soft shadows, dynamic reflections, volumetric dust, god rays <- T1
 - [ ] T5 JUICE UX, how it feels to use <- T2
 - [ ] T6 BOUNCER security, who gets in <- T3
 - [ ] T7 NITRO speed, no lag <- T3 T4 T5
@@ -164,12 +171,12 @@ Using a tool with a `/goal` command? `node jalapeno.js --goal "LOOP 5 COOK: pinb
 | | Tokens |
 |---|---|
 | The skill, installed but not in use | about 120 |
-| The skill, in use | about 860 |
-| The pocket version | about 490 |
-| The full page | about 1,350 |
-| The realism recipe, only when you say REALISM | about 1,560 |
+| The skill, in use | about 950 |
+| The pocket version | about 580 |
+| The full page | about 1,440 |
+| The realism recipe with your engine's names, only when you say REALISM | about 2,300 |
 | Typing `polish pinball` | 4 |
-| The written orders that stands for | about 430 |
+| The written orders that stands for | about 490 |
 
 Counted with OpenAI's o200k tokenizer. Other models land a little higher or lower. Whispering in lowercase is about a quarter cheaper than yelling, if you're counting.
 
